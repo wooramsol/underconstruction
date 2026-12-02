@@ -33,7 +33,7 @@
   .grid { display: flex; gap: 8px; align-items: flex-start; }
   .col { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .tile { position: relative; display: block; width: 100%; border: 0; padding: 0; background: #f0f0f0; cursor: pointer; overflow: hidden; }
-  .tile img { width: 100%; height: auto; display: block; }
+  .tile img { width: 100%; height: auto; display: block; object-fit: cover; }
   .tile .ico { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; color: #fff; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
   .tile::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background .15s; }
   .tile:hover::after { background: rgba(0,0,0,.12); }
@@ -135,7 +135,7 @@
     const b = document.createElement('button');
     b.className = 'tile';
     b.setAttribute('aria-label', (p.c.split('\n')[0] || 'Post').slice(0, 80));
-    b.innerHTML = `<img src="adhocists/t/${p.id}.webp" alt="" loading="lazy" width="${p.tw}" height="${p.th}">` +
+    b.innerHTML = `<img src="adhocists/t/${p.id}.webp?v=2" alt="" loading="lazy" width="${p.tw}" height="${p.th}" style="aspect-ratio:${p.tw}/${p.th}">` +
       (p.m.length > 1 ? ICON_MULTI : p.m[0].v ? ICON_VIDEO : '');
     b.onclick = () => open(i, true);
     return b;
@@ -225,7 +225,7 @@
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
   });
 
-  fetch('adhocists/posts.json').then(r => r.json()).then(d => {
+  fetch('adhocists/posts.json?v=2').then(r => r.json()).then(d => {
     list = d;
     $('count').textContent = d.length;
     lastN = colCount(); layout();
