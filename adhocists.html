@@ -24,28 +24,19 @@
   .back-link { position: fixed; top: 10px; left: 10px; padding: 5px 10px; background: rgba(255,255,255,0.8); text-decoration: none; color: blue; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9em; z-index: 1000; }
   .back-link:hover { background: #fff; }
 
-  .wrap { max-width: 935px; margin: 0 auto; padding: 60px 20px 40px; }
-  .profile { display: flex; align-items: center; gap: 60px; padding: 0 0 36px 50px; }
-  .avatar { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid #dbdbdb; }
-  .info h1 { font-size: 20px; font-weight: 400; margin: 0 0 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .ig-btn { font-size: 14px; font-weight: 600; background: #efefef; border-radius: 8px; padding: 6px 14px; text-decoration: none; }
-  .ig-btn:hover { background: #dbdbdb; }
-  .stats { display: flex; gap: 36px; font-size: 16px; margin: 0 0 18px; padding: 0; list-style: none; }
-  .stats b { font-weight: 600; }
-  .name { font-weight: 600; font-size: 14px; }
-  .bio { font-size: 14px; line-height: 1.45; white-space: pre-line; margin: 2px 0 0; }
-
-  .tabs { display: flex; justify-content: center; gap: 60px; border-top: 1px solid #dbdbdb; }
-  .tab { background: none; border: 0; border-top: 1px solid transparent; margin-top: -1px; padding: 16px 0; font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #737373; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-  .tab.on { color: #000; border-top-color: #000; }
-  .tab svg { width: 12px; height: 12px; }
-
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-  .tile { position: relative; aspect-ratio: 1 / 1; background: #efefef; cursor: pointer; overflow: hidden; display: block; border: 0; padding: 0; }
-  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .tile .ico { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; color: #fff; filter: drop-shadow(0 0 2px rgba(0,0,0,.5)); }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 20px; }
+  .head { text-align: center; padding: 30px 0 24px; font-family: Arial, sans-serif; }
+  .head h1 { margin: 0 0 14px; font-size: 2em; }
+  .head p { max-width: 560px; margin: 0 auto 10px; line-height: 1.5; color: #333; }
+  .head .meta { font-size: 0.9em; color: #777; }
+  .head .meta a { color: blue; }
+  .grid { display: flex; gap: 8px; align-items: flex-start; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .tile { position: relative; display: block; width: 100%; border: 0; padding: 0; background: #f0f0f0; cursor: pointer; overflow: hidden; }
+  .tile img { width: 100%; height: auto; display: block; }
+  .tile .ico { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; color: #fff; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
   .tile::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background .15s; }
-  .tile:hover::after { background: rgba(0,0,0,.15); }
+  .tile:hover::after { background: rgba(0,0,0,.12); }
   #sentinel { height: 1px; }
 
   /* Modal */
@@ -68,29 +59,24 @@
   .side { width: 360px; flex: none; display: flex; flex-direction: column; border-left: 1px solid #efefef; }
   .side-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #efefef; font-weight: 600; font-size: 14px; }
   .side-head img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-  .cap { padding: 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; overflow-y: auto; flex: 1; }
-  .cap .u { font-weight: 600; margin-right: 6px; }
+  .cap { padding: 16px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; font-family: Arial, sans-serif; word-break: break-word; overflow-y: auto; flex: 1; }
   .cap a { color: #00376b; text-decoration: none; }
   .date { padding: 12px 16px; border-top: 1px solid #efefef; font-size: 11px; color: #737373; letter-spacing: .3px; text-transform: uppercase; }
   .date a { text-decoration: none; }
 
   @media (max-width: 735px) {
-    .wrap { padding: 54px 0 30px; }
-    .profile { gap: 24px; padding: 0 16px 20px; align-items: flex-start; }
-    .avatar { width: 77px; height: 77px; }
-    .info h1 { font-size: 18px; margin-bottom: 10px; gap: 10px; }
-    .stats { gap: 20px; font-size: 14px; margin-bottom: 10px; }
-    .tabs { gap: 40px; }
-    .grid { gap: 2px; }
-    .tile .ico { width: 16px; height: 16px; top: 6px; right: 6px; }
+    .wrap { padding: 10px 6px; }
+    .head { padding: 40px 10px 16px; }
+    .head h1 { font-size: 1.6em; }
+    .grid, .col { gap: 4px; }
+    .tile .ico { width: 15px; height: 15px; top: 6px; right: 6px; }
     .modal { align-items: stretch; background: #fff; }
     .box { flex-direction: column; max-width: 100vw; width: 100vw; height: 100%; border-radius: 0; overflow-y: auto; }
     .media { min-width: 0; width: 100%; flex: none; max-height: 75vh; }
     .media img, .media video { height: auto; max-height: 75vh; }
     .slides { height: auto; }
     .side { width: 100%; border-left: 0; }
-    .side-head { order: -1; }
-    .box .side-head { position: sticky; top: 0; background: #fff; z-index: 1; }
+    .box { padding-top: 44px; }
     .cap { overflow: visible; }
     .close { color: #000; top: 6px; right: 10px; font-size: 30px; }
     .nav { display: none; }
@@ -101,22 +87,11 @@
 <a href="index.html" class="back-link">← Back</a>
 
 <div class="wrap">
-  <header class="profile">
-    <img class="avatar" src="adhocists/profile.webp" alt="Adhocists profile picture" width="150" height="150">
-    <div class="info">
-      <h1>adhocists <a class="ig-btn" href="https://www.instagram.com/adhocists/" target="_blank" rel="noopener">Instagram</a></h1>
-      <ul class="stats"><li><b id="count">379</b> posts</li></ul>
-      <div class="name">Adhocists</div>
-      <p class="bio">Adhocists are people who use available resources in a new way to solve a problem efficiently.
-Are you an adhocist? Share your ideas with us.</p>
-    </div>
+  <header class="head">
+    <h1>Adhocists</h1>
+    <p>Adhocists are people who use available resources in a new way to solve a problem efficiently.<br>Are you an adhocist? Share your ideas with us.</p>
+    <div class="meta"><span id="count">379</span> posts · <a href="https://www.instagram.com/adhocists/" target="_blank" rel="noopener">@adhocists</a></div>
   </header>
-
-  <nav class="tabs">
-    <button class="tab on" data-f="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>POSTS</button>
-    <button class="tab" data-f="reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>REELS</button>
-  </nav>
-
   <main class="grid" id="grid"></main>
   <div id="sentinel"></div>
 </div>
@@ -133,7 +108,6 @@ Are you an adhocist? Share your ideas with us.</p>
       <div class="dots" id="dots"></div>
     </div>
     <div class="side">
-      <div class="side-head"><img src="adhocists/profile.webp" alt="">adhocists</div>
       <div class="cap" id="cap"></div>
       <div class="date" id="date"></div>
     </div>
@@ -142,44 +116,52 @@ Are you an adhocist? Share your ideas with us.</p>
 
 <script>
 (() => {
-  const BATCH = 36;
+  const BATCH = 40;
   const ICON_MULTI = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 3h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-4 4v12a2 2 0 0 0 2 2h12v-2H6V7z"/></svg>';
-  const ICON_REEL = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+  const ICON_VIDEO = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
   const $ = id => document.getElementById(id);
   const grid = $('grid'), modal = $('modal');
-  let all = [], list = [], shown = 0, cur = -1, slide = 0;
+  let list = [], shown = 0, cur = -1, slide = 0, cols = [], heights = [], pushed = false;
 
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = s => esc(s)
     .replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
-    .replace(/(^|[^\w/])@([\w.]{1,30}\w)/g, (m, p, u) => `${p}<a href="https://www.instagram.com/${u}/" target="_blank" rel="noopener">@${u}</a>`)
-    .replace(/(^|[^\w&])#([\p{L}\p{N}_]+)/gu, (m, p, t) => `${p}<a>#${t}</a>`);
+    .replace(/(^|[^\w/])@([\w.]{1,30}\w)/g, (m, p, u) => `${p}<a href="https://www.instagram.com/${u}/" target="_blank" rel="noopener">@${u}</a>`);
   const date = t => new Date(t * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
+  // ---- Masonry: each tile goes to the currently shortest column (keeps newest-first order across rows)
+  const colCount = () => innerWidth > 1200 ? 5 : innerWidth > 900 ? 4 : innerWidth > 600 ? 3 : 2;
   function tile(p, i) {
     const b = document.createElement('button');
     b.className = 'tile';
     b.setAttribute('aria-label', (p.c.split('\n')[0] || 'Post').slice(0, 80));
-    b.innerHTML = `<img src="adhocists/t/${p.id}.webp" alt="" loading="lazy" width="400" height="400">` + (p.r ? ICON_REEL : p.m.length > 1 ? ICON_MULTI : '');
-    b.onclick = () => open(i);
+    b.innerHTML = `<img src="adhocists/t/${p.id}.webp" alt="" loading="lazy" width="${p.tw}" height="${p.th}">` +
+      (p.m.length > 1 ? ICON_MULTI : p.m[0].v ? ICON_VIDEO : '');
+    b.onclick = () => open(i, true);
     return b;
+  }
+  function place(i) {
+    let k = 0; for (let j = 1; j < cols.length; j++) if (heights[j] < heights[k] - 0.01) k = j;
+    cols[k].appendChild(tile(list[i], i));
+    heights[k] += list[i].th / list[i].tw;
   }
   function more() {
     const end = Math.min(shown + BATCH, list.length);
-    const f = document.createDocumentFragment();
-    for (let i = shown; i < end; i++) f.appendChild(tile(list[i], i));
-    grid.appendChild(f);
+    for (let i = shown; i < end; i++) place(i);
     shown = end;
   }
-  function render() { grid.innerHTML = ''; shown = 0; more(); }
-  new IntersectionObserver(e => { if (e[0].isIntersecting && shown < list.length) more(); }, { rootMargin: '800px' }).observe($('sentinel'));
+  function layout() {
+    const n = colCount();
+    grid.innerHTML = ''; cols = []; heights = [];
+    for (let k = 0; k < n; k++) { const c = document.createElement('div'); c.className = 'col'; grid.appendChild(c); cols.push(c); heights.push(0); }
+    const upto = Math.max(shown, BATCH); shown = 0;
+    while (shown < Math.min(upto, list.length)) more();
+  }
+  let lastN = 0;
+  addEventListener('resize', () => { if (colCount() !== lastN) { lastN = colCount(); layout(); } });
+  new IntersectionObserver(e => { if (e[0].isIntersecting && shown < list.length) more(); }, { rootMargin: '1200px' }).observe($('sentinel'));
 
-  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-    list = t.dataset.f === 'reels' ? all.filter(p => p.r) : all;
-    render();
-  });
-
+  // ---- Viewer
   function showSlide() {
     const p = list[cur], m = p.m[slide], box = $('slides');
     box.innerHTML = m.v
@@ -190,14 +172,13 @@ Are you an adhocist? Share your ideas with us.</p>
     $('sl').hidden = slide === 0;
     $('sr').hidden = slide >= p.m.length - 1;
     $('dots').innerHTML = p.m.length > 1 ? p.m.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('') : '';
-    // preload next slide
     const n = p.m[slide + 1]; if (n && n.s) new Image().src = 'adhocists/' + n.s;
   }
-  function open(i) {
+  function open(i, fromGrid) {
     cur = i; slide = 0;
     const p = list[i];
-    $('cap').innerHTML = p.c ? `<span class="u">adhocists</span>${fmt(p.c)}` : '';
-    $('date').innerHTML = `<a href="#p=${p.id}">${date(p.t)}</a>`;
+    $('cap').innerHTML = p.c ? fmt(p.c) : '';
+    $('date').textContent = date(p.t);
     $('prev').hidden = i === 0;
     $('next').hidden = i >= list.length - 1;
     const f = p.m[0], ratio = Math.min(1.91, Math.max(0.5, f.w / f.h));
@@ -206,18 +187,26 @@ Are you an adhocist? Share your ideas with us.</p>
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
     $('box').scrollTop = 0; $('cap').scrollTop = 0;
-    history.replaceState(null, '', '#p=' + p.id);
-    if (i >= shown - 6 && shown < list.length) more();
+    // Opening from the grid adds ONE history entry, so the browser Back button closes the viewer
+    // instead of leaving the page. Moving between posts inside the viewer only replaces it.
+    if (fromGrid && !pushed) { history.pushState({ v: 1 }, '', '#p=' + p.id); pushed = true; }
+    else history.replaceState(history.state, '', '#p=' + p.id);
+    while (i >= shown - 6 && shown < list.length) more();
   }
-  function close() {
+  function hide() {
     modal.classList.remove('open');
     $('slides').innerHTML = '';
     document.body.style.overflow = '';
-    history.replaceState(null, '', location.pathname + location.search);
     cur = -1;
   }
+  function close() {
+    if (pushed) { history.back(); return; }           // popstate handler hides the viewer
+    hide(); history.replaceState(null, '', location.pathname + location.search);
+  }
+  addEventListener('popstate', () => { pushed = false; if (cur >= 0) hide(); });
+
   const step = d => { if (cur < 0) return; const p = list[cur]; if (slide + d >= 0 && slide + d < p.m.length) { slide += d; showSlide(); } };
-  const go = d => { if (cur + d >= 0 && cur + d < list.length) open(cur + d); };
+  const go = d => { if (cur + d >= 0 && cur + d < list.length) open(cur + d, false); };
 
   $('close').onclick = close;
   modal.onclick = e => { if (e.target === modal) close(); };
@@ -226,10 +215,9 @@ Are you an adhocist? Share your ideas with us.</p>
   document.addEventListener('keydown', e => {
     if (cur < 0) return;
     if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowRight') { const p = list[cur]; slide < p.m.length - 1 ? step(1) : go(1); }
+    else if (e.key === 'ArrowRight') { slide < list[cur].m.length - 1 ? step(1) : go(1); }
     else if (e.key === 'ArrowLeft') { slide > 0 ? step(-1) : go(-1); }
   });
-  // swipe between slides on touch
   let sx = 0, sy = 0;
   $('media').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $('media').addEventListener('touchend', e => {
@@ -238,11 +226,11 @@ Are you an adhocist? Share your ideas with us.</p>
   });
 
   fetch('adhocists/posts.json').then(r => r.json()).then(d => {
-    all = list = d;
+    list = d;
     $('count').textContent = d.length;
-    render();
+    lastN = colCount(); layout();
     const m = location.hash.match(/^#p=(\w+)/);
-    if (m) { const i = all.findIndex(p => p.id === m[1]); if (i >= 0) open(i); }
+    if (m) { const i = list.findIndex(p => p.id === m[1]); if (i >= 0) open(i, false); }
   });
 })();
 </script>
