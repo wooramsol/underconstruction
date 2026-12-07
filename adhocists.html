@@ -110,7 +110,7 @@
     el.className = 'tile';
     el.style.aspectRatio = p.tw + '/' + p.th;
     const first = p.m[0], isVideo = !!first.v;
-    el.innerHTML = `<img src="adhocists/t/${p.id}.webp?v=2" alt="${esc((p.c.split('\n')[0] || 'Adhocists post').slice(0, 100))}" loading="lazy" width="${p.tw}" height="${p.th}">` +
+    el.innerHTML = `<img src="adhocists/t/${p.id}.webp?v=3" alt="${esc((p.c.split('\n')[0] || 'Adhocists post').slice(0, 100))}" loading="lazy" width="${p.tw}" height="${p.th}">` +
       (p.c ? `<div class="cap"><div class="ct">${fmt(p.c)}</div></div>` : '') +
       (isVideo && p.m.length === 1 ? ICON_VIDEO : '');
     if (p.c) el.classList.add('has-cap');
@@ -127,8 +127,8 @@
         k = (k + 1) % p.m.length;
         const m = p.m[k], img = el.querySelector('img');
         stop(el); const v = el.querySelector('video'); if (v) v.remove();
-        if (m.v) { img.src = 'adhocists/' + m.p; play(el, m); }
-        else img.src = k === 0 ? `adhocists/t/${p.id}.webp?v=2` : 'adhocists/' + m.s;
+        if (m.v) { if (m.p) img.src = 'adhocists/' + m.p; play(el, m); }
+        else img.src = k === 0 ? `adhocists/t/${p.id}.webp?v=3` : 'adhocists/' + m.s;
         el.dataset.k = k;
         btn.textContent = `${k + 1}/${p.m.length} ›`;
       };
@@ -174,7 +174,7 @@
   addEventListener('resize', () => { if (colCount() !== lastN) { lastN = colCount(); layout(); } });
   new IntersectionObserver(e => { if (e[0].isIntersecting && shown < list.length) more(); }, { rootMargin: '1200px' }).observe(document.getElementById('sentinel'));
 
-  fetch('adhocists/posts.json?v=2').then(r => r.json()).then(d => {
+  fetch('adhocists/posts.json?v=3').then(r => r.json()).then(d => {
     list = d;
     document.getElementById('count').textContent = d.length;
     lastN = colCount(); layout();
