@@ -44,7 +44,6 @@
          display: flex; flex-direction: column; pointer-events: none; }
   .cap .ct { margin-top: auto; }
   .cap a { color: #fff; }
-  .cap .d { display: block; margin-top: 8px; font-size: 11px; color: rgba(255,255,255,.7); }
   .tile.has-cap:hover .cap, .tile.has-cap.on .cap { opacity: 1; pointer-events: auto; }
 
   /* Multi-image: small next button + counter */
@@ -87,7 +86,6 @@
   const fmt = s => esc(s)
     .replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
     .replace(/(^|[^\w/])@([\w.]{1,30}\w)/g, (m, p, u) => `${p}<a href="https://www.instagram.com/${u}/" target="_blank" rel="noopener">@${u}</a>`);
-  const date = t => new Date(t * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
   // Video: create the <video> only on first hover/tap, play muted, pause when leaving
   function play(el, m) {
@@ -113,7 +111,7 @@
     el.style.aspectRatio = p.tw + '/' + p.th;
     const first = p.m[0], isVideo = !!first.v;
     el.innerHTML = `<img src="adhocists/t/${p.id}.webp?v=2" alt="${esc((p.c.split('\n')[0] || 'Adhocists post').slice(0, 100))}" loading="lazy" width="${p.tw}" height="${p.th}">` +
-      (p.c ? `<div class="cap"><div class="ct">${fmt(p.c)}<span class="d">${date(p.t)}</span></div></div>` : '') +
+      (p.c ? `<div class="cap"><div class="ct">${fmt(p.c)}</div></div>` : '') +
       (isVideo && p.m.length === 1 ? ICON_VIDEO : '');
     if (p.c) el.classList.add('has-cap');
     if (isVideo) el.classList.add('video');
