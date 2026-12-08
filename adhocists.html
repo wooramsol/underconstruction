@@ -72,6 +72,8 @@
   .drop b { color: blue; font-weight: normal; text-decoration: underline; }
   .upload input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .upload .pv { display: none; max-width: 100%; max-height: 260px; margin: 10px auto 0; }
+  .upload .count { text-align: right; font-size: 0.75em; color: #999; margin-top: 3px; }
+  .upload .count.full { color: #c00; }
   .upload textarea { width: 100%; height: 80px; margin-top: 12px; padding: 8px; font: 14px Arial, sans-serif; border: 1px solid #ccc; border-radius: 4px; resize: vertical; }
   .upload .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 10px; }
   .upload .note { font-size: 0.8em; color: #888; }
@@ -104,7 +106,8 @@
       <label class="drop" id="drop" for="file">Drag &amp; drop a photo here, or <b>choose a file</b></label>
       <input type="file" id="file" accept="image/*">
       <img class="pv" id="pv" alt="">
-      <textarea id="caption" maxlength="500" placeholder="Name your finding"></textarea>
+      <textarea id="caption" maxlength="100" placeholder="Name your finding"></textarea>
+      <div class="count" id="capCount">0 / 100</div>
       <div class="row">
         <span class="note">Reviewed and posted within 24 hours.</span>
         <button type="submit" id="send">Upload</button>
@@ -319,6 +322,9 @@
     } catch (e) { msg.textContent = 'Could not read this image. Please try a JPG or PNG.'; }
   }
   $('file').onchange = () => handleFile($('file').files[0]);
+  const cap = $('caption'), capCount = $('capCount');
+  const updCount = () => { const n = cap.value.length; capCount.textContent = n + ' / 100'; capCount.classList.toggle('full', n >= 100); };
+  cap.addEventListener('input', updCount);
   // Drag & drop: anywhere on the open upload window
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach(t => bg.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -342,11 +348,11 @@
       const ref = d.collection('adhocistsFeed').doc();
       const batch = d.batch();
       batch.set(ref, { status: 'pending', blur: prepared.blur, tw: prepared.tw, th: prepared.th, createdAt: ts });
-      batch.set(d.collection('adhocistsSubmissions').doc(ref.id), { img: prepared.img, caption: $('caption').value.trim().slice(0, 500), createdAt: ts });
+      batch.set(d.collection('adhocistsSubmissions').doc(ref.id), { img: prepared.img, caption: $('caption').value.trim().slice(0, 100), createdAt: ts });
       await batch.commit();
       try { localStorage.setItem('adhocistsLastUpload', Date.now()); } catch (_) {}
       msg.textContent = 'Thanks! It will appear once approved.';
-      form.reset(); $('pv').style.display = 'none'; prepared = null;
+      form.reset(); $('pv').style.display = 'none'; prepared = null; updCount();
       drop.innerHTML = 'Drag &amp; drop a photo here, or <b>choose a file</b>';
       loadFeed();
     } catch (err) {
