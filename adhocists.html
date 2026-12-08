@@ -157,7 +157,7 @@
     if (p.pending) {
       // Not approved yet: only a tiny blurred preview is public; the real image stays private until approval
       el.classList.add('pending');
-      el.innerHTML = `<img src="${p.src}" alt="Pending approval" width="${p.tw}" height="${p.th}"><span class="badge">Pending approval<small>(takes up to 24 hours)</small></span>`;
+      el.innerHTML = `<img src="${p.src}" alt="Under review" width="${p.tw}" height="${p.th}"><span class="badge">Under review<small>(takes up to 24 hours)</small></span>`;
       return el;
     }
     const first = p.m[0], isVideo = !!first.v;
