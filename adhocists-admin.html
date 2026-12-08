@@ -91,8 +91,9 @@ $('ghSave').onclick = async () => {
 $('ghClear').onclick = () => { try { localStorage.removeItem(TOKEN_KEY); } catch (_) {} showGh(); };
 
 async function gh(path, opts = {}) {
+  // no-store: GitHub API GETs are browser-cached for 60s; a stale branch head causes "422 not a fast forward"
   const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path}`, {
-    ...opts, headers: { Authorization: 'Bearer ' + getToken(), Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
+    cache: 'no-store', ...opts, headers: { Authorization: 'Bearer ' + getToken(), Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
   });
   const j = r.status === 204 ? {} : await r.json();
   if (!r.ok) throw new Error(`${r.status} ${j.message || ''}`);
@@ -117,7 +118,7 @@ async function commitArchive(message, edit, addFile, removePath) {
     const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
     const c = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: t.sha, parents: [ref.object.sha] }) });
     try { await gh(`/git/refs/heads/${GH.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); return; }
-    catch (e) { if (!/^422/.test(e.message) || attempt === 2) throw e; }   // branch moved meanwhile: retry on top of it
+    catch (e) { if (!/^422/.test(e.message) || attempt === 2) throw e; await new Promise(r => setTimeout(r, 1500)); }   // branch moved meanwhile: retry on top of it
   }
 }
 
@@ -177,7 +178,8 @@ async function load() {
       const f = doc.data(), s = subMap[doc.id];
       const approved = f.status === 'approved';
       // Approved and already served by the site → Firestore copy is no longer needed
-      if (approved && live.has('u' + doc.id)) { cleanup.delete(doc.ref); cleanup.delete(db.collection('adhocistsSubmissions').doc(doc.id)); cleaned++; return; }
+      // already served from the archive (even if the status update didn't finish) → clean up
+      if (live.has('u' + doc.id)) { cleanup.delete(doc.ref); cleanup.delete(db.collection('adhocistsSubmissions').doc(doc.id)); cleaned++; return; }
       const img = (s && s.img) || f.img;
       const cap = (s && s.caption) || f.caption;
       const badId = !isDocId(doc.id);

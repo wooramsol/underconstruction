@@ -258,13 +258,16 @@
   io.observe(sentinel);
 
   let archive = [], feed = [], feedDone = false, archiveDone = false;
+  const inArchive = p => archive.some(a => a.id === p.id);
   function render() {
+    feed = feed.filter(p => !inArchive(p));   // already archived → never show it as "under review"
     list = feed.concat(archive);
     document.getElementById('count').textContent = archive.length;
     lastN = colCount(); layout();
   }
   // Pending uploads that arrive after the first paint are added on top of the columns (no full rebuild / scroll jump)
   function addPendingOnTop(items) {
+    items = items.filter(p => !inArchive(p));
     items.forEach(p => {
       let k = 0; for (let j = 1; j < cols.length; j++) if (heights[j] < heights[k] - 0.01) k = j;
       cols[k].prepend(tile(p)); heights[k] += p.th / p.tw;
