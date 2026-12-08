@@ -55,7 +55,8 @@ firebase.initializeApp({
 const auth = firebase.auth(), db = firebase.firestore();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isImg = s => typeof s === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(s);
+const isImg = s => typeof s === 'string' && /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);
+const isDocId = s => /^[A-Za-z0-9]{20}$/.test(s);
 const when = t => t && t.toDate ? t.toDate().toLocaleString() : '';
 
 $('login').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message));
@@ -122,7 +123,6 @@ async function commitArchive(message, edit, addFile, removePath) {
 
 // Always store a WebP thumbnail (same format as the rest of the archive)
 async function toWebp(dataUrl) {
-  if (dataUrl.startsWith('data:image/webp')) return dataUrl;
   const im = new Image(); im.src = dataUrl; await im.decode();
   const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
   c.getContext('2d').drawImage(im, 0, 0);
@@ -132,6 +132,7 @@ async function toWebp(dataUrl) {
 
 async function approve(doc, f, s, statusEl, alreadyApproved) {
   if (!getToken()) { alert('Connect GitHub first (token box at the top).'); return false; }
+  if (!isDocId(doc.id) || !isImg(s.img)) throw new Error('Invalid submission (bad id or image). Delete it.');
   const id = 'u' + doc.id;
   const img = await toWebp(s.img);
   const isWebp = img.startsWith('data:image/webp');
@@ -140,15 +141,16 @@ async function approve(doc, f, s, statusEl, alreadyApproved) {
   if (!isWebp) entry.x = 'jpg';
   statusEl.textContent = 'Saving to the archive on GitHub…';
   await commitArchive(`Adhocist Archive: add visitor post ${id}`,
-    list => [entry, ...list.filter(p => p.id !== id)].sort((a, b) => b.t - a.t),
+    list => {
+      if (!alreadyApproved && list.some(p => p.id === id)) throw new Error('This id already exists in the archive.');
+      return [entry, ...list.filter(p => p.id !== id)].sort((a, b) => b.t - a.t);
+    },
     { path: `adhocists/t/${id}.${ext}`, base64: img.split(',')[1] });
   statusEl.textContent = 'Saved. Showing it on the site…';
   if (alreadyApproved) return true;
-  // Show it right away from Firestore until the redeployed site serves it from the archive
-  const b = db.batch();
-  b.update(doc.ref, { status: 'approved', img: s.img, caption: s.caption || '' });
-  b.delete(db.collection('adhocistsSubmissions').doc(doc.id));
-  await b.commit();
+  // Mark approved (no image copied into the public feed). The submission is kept until the site
+  // serves the post from the archive; then both Firestore docs are cleaned up on the next admin load.
+  await doc.ref.update({ status: 'approved' });
   return true;
 }
 
@@ -163,8 +165,8 @@ async function load() {
   showGh();
   try {
     const [subs, feed, live] = await Promise.all([
-      db.collection('adhocistsSubmissions').orderBy('createdAt', 'asc').get(),
-      db.collection('adhocistsFeed').orderBy('createdAt', 'desc').get(),
+      db.collection('adhocistsSubmissions').orderBy('createdAt', 'asc').limit(100).get(),
+      db.collection('adhocistsFeed').orderBy('createdAt', 'desc').limit(100).get(),
       liveArchiveIds()
     ]);
     const subMap = {}; subs.forEach(d => subMap[d.id] = d.data());
@@ -175,22 +177,23 @@ async function load() {
       const f = doc.data(), s = subMap[doc.id];
       const approved = f.status === 'approved';
       // Approved and already served by the site → Firestore copy is no longer needed
-      if (approved && live.has('u' + doc.id)) { cleanup.delete(doc.ref); cleaned++; return; }
-      const img = approved ? f.img : (s && s.img);
-      const cap = approved ? f.caption : (s && s.caption);
+      if (approved && live.has('u' + doc.id)) { cleanup.delete(doc.ref); cleanup.delete(db.collection('adhocistsSubmissions').doc(doc.id)); cleaned++; return; }
+      const img = (s && s.img) || f.img;
+      const cap = (s && s.caption) || f.caption;
+      const badId = !isDocId(doc.id);
       const el = document.createElement('div'); el.className = 'item';
-      el.innerHTML = `<img src="${isImg(img) ? img : ''}" alt="">
+      el.innerHTML = `<img alt="">
         <div class="body"><p class="cap">${esc(cap || '(no caption)')}</p>
-        <div class="meta">${when(f.createdAt)}${!approved && !s ? ' · original missing' : ''}</div>
-        <div class="acts">${!approved && s ? '<button class="ok">Approve</button>' : ''}${approved ? '<button class="ok">Save to archive again</button>' : '<button class="del">Delete</button>'}</div>
+        <div class="meta">${when(f.createdAt)}${!approved && !s ? ' · original missing' : ''}${badId ? ' · INVALID ID — delete' : ''}</div>
+        <div class="acts">${badId ? '' : !approved && s ? '<button class="ok">Approve</button>' : approved && s ? '<button class="ok">Save to archive again</button>' : ''}<button class="del">Delete</button></div>
         <div class="status"></div></div>`;
+      if (isImg(img)) el.querySelector('img').src = img;   // set via DOM property, never as HTML
       const st = el.querySelector('.status');
       const ok = el.querySelector('.ok');
       if (ok) ok.onclick = async () => {
         ok.disabled = true;
         try {
-          const src = approved ? { img: f.img, caption: f.caption } : s;   // approved items: re-save (safe, no duplicates)
-          if (await approve(doc, f, src, st, approved)) load(); else ok.disabled = false;
+          if (await approve(doc, f, s, st, approved)) load(); else ok.disabled = false;
         }
         catch (e) { st.textContent = 'Failed: ' + e.message; ok.disabled = false; }
       };
