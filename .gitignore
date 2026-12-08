@@ -4,5 +4,5 @@ Thumbs.db
 # Instagram export (contains private data: DMs, contacts, logins)
 _instagram_export/
 
-# Instagram export (contains private data: DMs, contacts, logins)
-_instagram_export/
+# Local deploy staging (not part of the site)
+_updates/

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Adhocists — Admin</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; color: #000; }
+  h1 { font-size: 1.5em; }
+  h2 { font-size: 1.1em; margin-top: 36px; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
+  button { padding: 6px 12px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; font: 0.9em Arial, sans-serif; }
+  button.ok { background: blue; color: #fff; border-color: blue; }
+  button.del { color: #c00; }
+  .bar { display: flex; gap: 10px; align-items: center; }
+  .item { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #eee; align-items: flex-start; }
+  .item img { width: 200px; height: auto; background: #f0f0f0; flex: none; }
+  .item .body { flex: 1; min-width: 0; }
+  .item .cap { white-space: pre-wrap; word-break: break-word; margin: 0 0 8px; }
+  .item .meta { font-size: 0.8em; color: #888; margin-bottom: 10px; }
+  .item .acts { display: flex; gap: 8px; }
+  .empty { color: #888; }
+  #who { font-size: 0.9em; color: #555; }
+</style>
+</head>
+<body>
+<p><a href="adhocists.html">← Adhocists</a></p>
+<h1>Adhocists — submissions</h1>
+<div class="bar"><button id="login">Sign in with Google</button><button id="logout" hidden>Sign out</button><span id="who"></span></div>
+
+<div id="panel" hidden>
+  <h2>Waiting for approval</h2>
+  <div id="pending"></div>
+  <h2>Approved (visitor uploads)</h2>
+  <div id="approved"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: 'AIzaSyBo1BrNIZ7zG5D_1ISGckP3Y8OdgAjJ0nI', authDomain: 'sscv2-98e6a.firebaseapp.com', projectId: 'sscv2-98e6a',
+  storageBucket: 'sscv2-98e6a.firebasestorage.app', messagingSenderId: '570226771031', appId: '1:570226771031:web:795ef86749ea312b2a8f12'
+});
+const auth = firebase.auth(), db = firebase.firestore();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isImg = s => typeof s === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(s);
+const when = t => t && t.toDate ? t.toDate().toLocaleString() : '';
+
+$('login').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message));
+$('logout').onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(u => {
+  $('login').hidden = !!u; $('logout').hidden = !u;
+  $('who').textContent = u ? u.email : '';
+  $('panel').hidden = !u;
+  if (u) load();
+});
+
+async function load() {
+  try {
+    const [subs, feed] = await Promise.all([
+      db.collection('adhocistsSubmissions').orderBy('createdAt', 'asc').get(),
+      db.collection('adhocistsFeed').orderBy('createdAt', 'desc').get()
+    ]);
+    const subMap = {}; subs.forEach(d => subMap[d.id] = d.data());
+    const pend = $('pending'), appr = $('approved');
+    pend.innerHTML = ''; appr.innerHTML = '';
+    feed.forEach(doc => {
+      const f = doc.data(), s = subMap[doc.id];
+      const approved = f.status === 'approved';
+      const img = approved ? f.img : (s && s.img);
+      const cap = approved ? f.caption : (s && s.caption);
+      const el = document.createElement('div'); el.className = 'item';
+      el.innerHTML = `<img src="${isImg(img) ? img : ''}" alt="">
+        <div class="body"><p class="cap">${esc(cap || '(no caption)')}</p>
+        <div class="meta">${when(f.createdAt)}${!approved && !s ? ' · original missing' : ''}</div>
+        <div class="acts">${!approved && s ? '<button class="ok">Approve</button>' : ''}<button class="del">Delete</button></div></div>`;
+      const ok = el.querySelector('.ok');
+      if (ok) ok.onclick = async () => {
+        ok.disabled = true;
+        const b = db.batch();
+        b.update(doc.ref, { status: 'approved', img: s.img, caption: s.caption || '' });
+        b.delete(db.collection('adhocistsSubmissions').doc(doc.id));
+        await b.commit().catch(e => alert(e.message));
+        load();
+      };
+      el.querySelector('.del').onclick = async () => {
+        if (!confirm('Delete this post?')) return;
+        const b = db.batch();
+        b.delete(doc.ref);
+        b.delete(db.collection('adhocistsSubmissions').doc(doc.id));
+        await b.commit().catch(e => alert(e.message));
+        load();
+      };
+      (approved ? appr : pend).appendChild(el);
+    });
+    if (!pend.children.length) pend.innerHTML = '<p class="empty">Nothing waiting.</p>';
+    if (!appr.children.length) appr.innerHTML = '<p class="empty">None yet.</p>';
+  } catch (e) {
+    $('pending').innerHTML = `<p class="empty">Could not load: ${esc(e.message)}<br>Check that this account is the admin in the Firestore rules.</p>`;
+  }
+}
+</script>
+</body>
+</html>
