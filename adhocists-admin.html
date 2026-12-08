@@ -40,7 +40,7 @@
   <h2>Waiting for approval</h2>
   <div id="pending"></div>
   <h2>Approved, waiting for the site to update</h2>
-  <p class="empty" style="margin-top:-4px">These are already saved to the archive on GitHub. They disappear from this list once the site has redeployed (1–2 minutes).</p>
+  <p class="empty" style="margin-top:-4px">These are saved to the archive on GitHub and disappear from this list once the site has redeployed (1–2 minutes). If one stays here longer, press “Save to archive again”.</p>
   <div id="approved"></div>
 </div>
 
@@ -83,7 +83,7 @@ $('ghSave').onclick = async () => {
   try {
     const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}`, { headers: { Authorization: 'Bearer ' + t } });
     const j = await r.json();
-    if (!r.ok || !j.permissions || !j.permissions.push) throw new Error(j.message || 'This token cannot write to the repository.');
+    if (!r.ok) throw new Error(j.message || 'This token cannot access the repository.');
     localStorage.setItem(TOKEN_KEY, t); $('ghToken').value = ''; showGh();
   } catch (e) { alert('Token check failed: ' + e.message); }
 };
@@ -130,7 +130,7 @@ async function toWebp(dataUrl) {
   return out.startsWith('data:image/webp') ? out : dataUrl;
 }
 
-async function approve(doc, f, s, statusEl) {
+async function approve(doc, f, s, statusEl, alreadyApproved) {
   if (!getToken()) { alert('Connect GitHub first (token box at the top).'); return false; }
   const id = 'u' + doc.id;
   const img = await toWebp(s.img);
@@ -143,6 +143,7 @@ async function approve(doc, f, s, statusEl) {
     list => [entry, ...list.filter(p => p.id !== id)].sort((a, b) => b.t - a.t),
     { path: `adhocists/t/${id}.${ext}`, base64: img.split(',')[1] });
   statusEl.textContent = 'Saved. Showing it on the site…';
+  if (alreadyApproved) return true;
   // Show it right away from Firestore until the redeployed site serves it from the archive
   const b = db.batch();
   b.update(doc.ref, { status: 'approved', img: s.img, caption: s.caption || '' });
@@ -181,13 +182,16 @@ async function load() {
       el.innerHTML = `<img src="${isImg(img) ? img : ''}" alt="">
         <div class="body"><p class="cap">${esc(cap || '(no caption)')}</p>
         <div class="meta">${when(f.createdAt)}${!approved && !s ? ' · original missing' : ''}</div>
-        <div class="acts">${!approved && s ? '<button class="ok">Approve</button>' : ''}${approved ? '' : '<button class="del">Delete</button>'}</div>
+        <div class="acts">${!approved && s ? '<button class="ok">Approve</button>' : ''}${approved ? '<button class="ok">Save to archive again</button>' : '<button class="del">Delete</button>'}</div>
         <div class="status"></div></div>`;
       const st = el.querySelector('.status');
       const ok = el.querySelector('.ok');
       if (ok) ok.onclick = async () => {
         ok.disabled = true;
-        try { if (await approve(doc, f, s, st)) load(); else ok.disabled = false; }
+        try {
+          const src = approved ? { img: f.img, caption: f.caption } : s;   // approved items: re-save (safe, no duplicates)
+          if (await approve(doc, f, src, st, approved)) load(); else ok.disabled = false;
+        }
         catch (e) { st.textContent = 'Failed: ' + e.message; ok.disabled = false; }
       };
       const del = el.querySelector('.del');

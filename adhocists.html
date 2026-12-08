@@ -57,7 +57,8 @@
   /* Pending (not yet approved) submissions: blurred with a label */
   .tile.pending img { filter: blur(14px); transform: scale(1.15); }
   .tile.pending .badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; background: rgba(255,255,255,.85);
-         color: #333; font-size: 12px; padding: 5px 10px; border-radius: 12px; white-space: nowrap; }
+         color: #333; font-size: 12px; padding: 5px 10px; border-radius: 12px; white-space: nowrap; text-align: center; line-height: 1.35; }
+  .tile.pending .badge small { display: block; font-size: 10px; color: #666; }
 
   /* Upload */
   .here-btn { display: inline-block; padding: 5px 10px; margin: 0 2px; background: #fff; color: blue; border: 1px solid #ddd; border-radius: 4px; font-family: Arial, sans-serif; font-size: 0.9em; line-height: normal; cursor: pointer; vertical-align: baseline; }
@@ -67,8 +68,10 @@
   .upload { position: relative; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; padding: 20px; border-radius: 8px; text-align: left; background: #fff; font-family: Arial, sans-serif; }
   .upload h2 { margin: 0 0 14px; font-size: 1.15em; }
   .up-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: #555; }
-  .upload label { display: block; font-size: 0.9em; color: #555; margin: 0 0 6px; }
-  .upload input[type=file] { width: 100%; font-size: 0.9em; }
+  .drop { display: block; padding: 22px 12px; border: 2px dashed #ccc; border-radius: 6px; text-align: center; color: #666; font-size: 0.9em; cursor: pointer; transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: blue; background: #f4f6ff; color: blue; }
+  .drop b { color: blue; font-weight: normal; text-decoration: underline; }
+  .upload input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .upload .pv { display: none; max-width: 100%; max-height: 260px; margin: 10px auto 0; }
   .upload textarea { width: 100%; height: 80px; margin-top: 12px; padding: 8px; font: 14px Arial, sans-serif; border: 1px solid #ccc; border-radius: 4px; resize: vertical; }
   .upload .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 10px; }
@@ -99,12 +102,12 @@
     <form class="upload" id="upload" role="dialog" aria-modal="true" aria-label="Share your finding">
       <button class="up-x" id="upX" type="button" aria-label="Close">×</button>
       <h2>Share your finding</h2>
-      <label for="file">Photo</label>
-      <input type="file" id="file" accept="image/*" required>
+      <label class="drop" id="drop" for="file">Drag &amp; drop a photo here, or <b>choose a file</b></label>
+      <input type="file" id="file" accept="image/*">
       <img class="pv" id="pv" alt="">
       <textarea id="caption" maxlength="500" placeholder="Name your finding"></textarea>
       <div class="row">
-        <span class="note">It will appear blurred until approved.<br>Approval usually takes about 24 hours.</span>
+        <span class="note">It will appear blurred until approved.<br>Approval takes up to 24 hours.</span>
         <button type="submit" id="send">Upload</button>
       </div>
       <div class="msg" id="msg"></div>
@@ -152,7 +155,7 @@
     if (p.pending) {
       // Not approved yet: only a tiny blurred preview is public; the real image stays private until approval
       el.classList.add('pending');
-      el.innerHTML = `<img src="${p.src}" alt="Pending approval" width="${p.tw}" height="${p.th}"><span class="badge">Pending approval</span>`;
+      el.innerHTML = `<img src="${p.src}" alt="Pending approval" width="${p.tw}" height="${p.th}"><span class="badge">Pending approval<small>(takes up to 24 hours)</small></span>`;
       return el;
     }
     const first = p.m[0], isVideo = !!first.v;
@@ -247,14 +250,23 @@
     return dbReady;
   }
   const isImg = s => typeof s === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(s);
+  // Plain REST query: normal visitors never download the Firebase SDK (it loads only when uploading)
+  const FS = 'https://firestore.googleapis.com/v1/projects/sscv2-98e6a/databases/(default)/documents';
+  const KEY = 'AIzaSyBo1BrNIZ7zG5D_1ISGckP3Y8OdgAjJ0nI';
+  const val = v => v == null ? undefined : v.stringValue ?? (v.integerValue != null ? +v.integerValue : v.doubleValue);
   function loadFeed() {
-    db().then(d => d.collection('adhocistsFeed').orderBy('createdAt', 'desc').limit(200).get()).then(snap => {
+    fetch(`${FS}:runQuery?key=${KEY}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'adhocistsFeed' }], orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }], limit: 60 } })
+    }).then(r => r.ok ? r.json() : []).then(rows => {
       feed = [];
-      snap.forEach(doc => {
-        const x = doc.data(), pending = x.status !== 'approved';
-        const src = pending ? x.blur : x.img;
-        if (!isImg(src) || !(x.tw > 0 && x.th > 0)) return;
-        feed.push({ id: 'u' + doc.id, user: true, pending, src, tw: x.tw, th: x.th, c: pending ? '' : String(x.caption || ''), m: [{}] });
+      rows.forEach(row => {
+        const d = row.document; if (!d) return;
+        const f = d.fields || {}, id = d.name.split('/').pop();
+        const pending = val(f.status) !== 'approved';
+        const src = val(pending ? f.blur : f.img), tw = val(f.tw), th = val(f.th);
+        if (!isImg(src) || !(tw > 0 && th > 0)) return;
+        feed.push({ id: 'u' + id, user: true, pending, src, tw, th, c: pending ? '' : String(val(f.caption) || ''), m: [{}] });
       });
       if (feed.length) render();
     }).catch(() => {});
@@ -282,29 +294,43 @@
   }
   function encode(src, w, h, q) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    c.getContext('2d').drawImage(src, 0, 0, w, h);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h);
     let out = c.toDataURL('image/webp', q);
     if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', q);   // Safari can't encode WebP
     return out;
   }
   let prepared = null;
-  $('file').onchange = async () => {
+  async function handleFile(f) {
     prepared = null; msg.textContent = '';
-    const f = $('file').files[0]; if (!f) return;
-    if (!f.type.startsWith('image/')) { msg.textContent = 'Please choose an image file.'; return; }
+    if (!f) return;
+    if (f.type && !f.type.startsWith('image/')) { msg.textContent = 'Please choose an image file.'; return; }
+    if (f.size > 20 * 1024 * 1024) { $('file').value = ''; msg.textContent = 'This photo is too large (max 20 MB).'; return; }
     try {
       const src = await decode(f);
       const sw = src.width, sh = src.height;
       // Same size as the archive thumbnails: 400px wide, very tall images capped
-      let w = Math.min(400, sw), h = Math.round(sh * w / sw);
-      if (h > 1000) { h = 1000; w = Math.round(sw * h / sh); }
+      let w = Math.min(400, sw), h = Math.max(1, Math.round(sh * w / sw));
+      if (h > 1000) { h = 1000; w = Math.max(1, Math.round(sw * h / sh)); }
       let q = 0.8, img = encode(src, w, h, q);
       while (img.length > 140000 && q > 0.4) { q -= 0.1; img = encode(src, w, h, q); }
       const bw = 16, bh = Math.max(1, Math.round(h * bw / w));
       prepared = { img, blur: encode(src, bw, bh, 0.6), tw: w, th: h };
       $('pv').src = img; $('pv').style.display = 'block';
-    } catch (e) { msg.textContent = 'Could not read this image.'; }
-  };
+      drop.innerHTML = 'Change photo: drag &amp; drop, or <b>choose a file</b>';
+    } catch (e) { msg.textContent = 'Could not read this image. Please try a JPG or PNG.'; }
+  }
+  $('file').onchange = () => handleFile($('file').files[0]);
+  // Drag & drop: anywhere on the open upload window
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(t => bg.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => bg.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === bg) drop.classList.remove('over'); }));
+  bg.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) handleFile(f); });
+  // Dropping a photo onto the page (outside the window) opens the upload window instead of leaving the site
+  addEventListener('dragover', e => { if (!bg.classList.contains('open') && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  addEventListener('drop', e => {
+    if (bg.classList.contains('open') || !e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault(); openUp(); handleFile(e.dataTransfer.files[0]);
+  });
 
   form.onsubmit = async e => {
     e.preventDefault();
@@ -322,6 +348,7 @@
       try { localStorage.setItem('adhocistsLastUpload', Date.now()); } catch (_) {}
       msg.textContent = 'Thanks! It will appear once approved.';
       form.reset(); $('pv').style.display = 'none'; prepared = null;
+      drop.innerHTML = 'Drag &amp; drop a photo here, or <b>choose a file</b>';
       loadFeed();
     } catch (err) {
       msg.textContent = 'Upload failed. Please try again later.';
