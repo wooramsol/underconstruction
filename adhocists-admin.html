@@ -14,7 +14,9 @@
   button.del { color: #c00; }
   .bar { display: flex; gap: 10px; align-items: center; }
   .item { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #eee; align-items: flex-start; }
-  .item img { width: 200px; height: auto; background: #f0f0f0; flex: none; }
+  .item .pics { display: flex; flex-wrap: wrap; gap: 6px; width: 260px; flex: none; }
+  .item .pics img { width: 200px; height: auto; background: #f0f0f0; }
+  .item .pics img + img { width: 60px; height: 60px; object-fit: cover; }
   .item .body { flex: 1; min-width: 0; }
   .item .cap { white-space: pre-wrap; word-break: break-word; margin: 0 0 8px; }
   .item .meta { font-size: 0.8em; color: #888; margin-bottom: 10px; }
@@ -102,7 +104,7 @@ async function gh(path, opts = {}) {
 const b64ToText = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0)));
 
 // One commit: optionally add/remove a thumbnail, and rewrite posts.json with `edit(list)`
-async function commitArchive(message, edit, addFile, removePath) {
+async function commitArchive(message, edit, addFiles, removePath) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const ref = await gh(`/git/ref/heads/${GH.branch}`);
     const head = await gh(`/git/commits/${ref.object.sha}`);
@@ -110,9 +112,9 @@ async function commitArchive(message, edit, addFile, removePath) {
     const list = JSON.parse(b64ToText(cur.content));
     const next = edit(list);
     const tree = [{ path: 'adhocists/posts.json', mode: '100644', type: 'blob', content: JSON.stringify(next) }];
-    if (addFile) {
-      const blob = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: addFile.base64, encoding: 'base64' }) });
-      tree.push({ path: addFile.path, mode: '100644', type: 'blob', sha: blob.sha });
+    for (const file of addFiles || []) {
+      const blob = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: file.base64, encoding: 'base64' }) });
+      tree.push({ path: file.path, mode: '100644', type: 'blob', sha: blob.sha });
     }
     if (removePath) tree.push({ path: removePath, mode: '100644', type: 'blob', sha: null });
     const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
@@ -123,30 +125,39 @@ async function commitArchive(message, edit, addFile, removePath) {
 }
 
 // Always store a WebP thumbnail (same format as the rest of the archive)
+// Re-encode every image through a canvas (strips anything odd inside the file) and report its size
 async function toWebp(dataUrl) {
   const im = new Image(); im.src = dataUrl; await im.decode();
-  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const w = im.naturalWidth, h = im.naturalHeight;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
   c.getContext('2d').drawImage(im, 0, 0);
-  const out = c.toDataURL('image/webp', 0.8);
-  return out.startsWith('data:image/webp') ? out : dataUrl;
+  let data = c.toDataURL('image/webp', 0.8);
+  if (!data.startsWith('data:image/webp')) data = c.toDataURL('image/jpeg', 0.85);
+  return { data, w, h, ext: data.startsWith('data:image/webp') ? 'webp' : 'jpg' };
 }
+const IMG_KEYS = ['img', 'img2', 'img3', 'img4', 'img5'];
+const subImages = s => s ? IMG_KEYS.map(k => s[k]).filter(isImg) : [];
 
 async function approve(doc, f, s, statusEl, alreadyApproved) {
   if (!getToken()) { alert('Connect GitHub first (token box at the top).'); return false; }
-  if (!isDocId(doc.id) || !isImg(s.img)) throw new Error('Invalid submission (bad id or image). Delete it.');
+  const srcs = subImages(s);
+  if (!isDocId(doc.id) || !srcs.length) throw new Error('Invalid submission (bad id or image). Delete it.');
   const id = 'u' + doc.id;
-  const img = await toWebp(s.img);
-  const isWebp = img.startsWith('data:image/webp');
-  const ext = isWebp ? 'webp' : 'jpg';
-  const entry = { id, t: f.createdAt ? f.createdAt.seconds : Math.floor(Date.now() / 1000), c: s.caption || '', m: [{ w: f.tw, h: f.th }], tw: f.tw, th: f.th };
-  if (!isWebp) entry.x = 'jpg';
+  const imgs = [];
+  for (const src of srcs) imgs.push(await toWebp(src));
+  // 1st photo = thumbnail in adhocists/t/, the rest go to adhocists/p/ (same layout as the Instagram multi-photo posts)
+  const files = imgs.map((im, k) => ({ path: k ? `adhocists/p/${id}_${k}.${im.ext}` : `adhocists/t/${id}.${im.ext}`, base64: im.data.split(',')[1] }));
+  const entry = { id, t: f.createdAt ? f.createdAt.seconds : Math.floor(Date.now() / 1000), c: s.caption || '',
+    m: imgs.map((im, k) => k ? { s: `p/${id}_${k}.${im.ext}`, w: im.w, h: im.h } : { w: im.w, h: im.h }),
+    tw: imgs[0].w, th: imgs[0].h };
+  if (imgs[0].ext === 'jpg') entry.x = 'jpg';
   statusEl.textContent = 'Saving to the archive on GitHub…';
   await commitArchive(`Adhocist Archive: add visitor post ${id}`,
     list => {
       if (!alreadyApproved && list.some(p => p.id === id)) throw new Error('This id already exists in the archive.');
       return [entry, ...list.filter(p => p.id !== id)].sort((a, b) => b.t - a.t);
     },
-    { path: `adhocists/t/${id}.${ext}`, base64: img.split(',')[1] });
+    files);
   statusEl.textContent = 'Saved. Showing it on the site…';
   if (alreadyApproved) return true;
   // Mark approved (no image copied into the public feed). The submission is kept until the site
@@ -180,16 +191,17 @@ async function load() {
       // Approved and already served by the site → Firestore copy is no longer needed
       // already served from the archive (even if the status update didn't finish) → clean up
       if (live.has('u' + doc.id)) { cleanup.delete(doc.ref); cleanup.delete(db.collection('adhocistsSubmissions').doc(doc.id)); cleaned++; return; }
-      const img = (s && s.img) || f.img;
+      const imgsShown = subImages(s).length ? subImages(s) : (isImg(f.img) ? [f.img] : []);
       const cap = (s && s.caption) || f.caption;
       const badId = !isDocId(doc.id);
       const el = document.createElement('div'); el.className = 'item';
-      el.innerHTML = `<img alt="">
+      el.innerHTML = `<div class="pics"></div>
         <div class="body"><p class="cap">${esc(cap || '(no caption)')}</p>
         <div class="meta">${when(f.createdAt)}${!approved && !s ? ' · original missing' : ''}${badId ? ' · INVALID ID — delete' : ''}</div>
         <div class="acts">${badId ? '' : !approved && s ? '<button class="ok">Approve</button>' : approved && s ? '<button class="ok">Save to archive again</button>' : ''}<button class="del">Delete</button></div>
         <div class="status"></div></div>`;
-      if (isImg(img)) el.querySelector('img').src = img;   // set via DOM property, never as HTML
+      const pics = el.querySelector('.pics');
+      imgsShown.forEach((src, k) => { const im = new Image(); im.src = src; im.alt = 'Photo ' + (k + 1); pics.appendChild(im); });   // set via DOM, never as HTML
       const st = el.querySelector('.status');
       const ok = el.querySelector('.ok');
       if (ok) ok.onclick = async () => {

@@ -73,7 +73,13 @@
   .drop:hover, .drop.over { border-color: blue; background: #f4f6ff; color: blue; }
   .drop b { color: blue; font-weight: normal; text-decoration: underline; }
   .upload input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-  .upload .pv { display: none; max-width: 100%; max-height: 260px; margin: 10px auto 0; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .thumbs:empty { display: none; }
+  .th { position: relative; width: 64px; height: 64px; border-radius: 4px; overflow: hidden; background: #eee; }
+  .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .th button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; line-height: 20px; padding: 0; cursor: pointer; }
+  .th .cover { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; text-align: center; padding: 1px 0; }
+  .th.busy { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #888; }
   .upload .count { text-align: right; font-size: 0.75em; color: #999; margin-top: 3px; }
   .upload .count.full { color: #c00; }
   .upload textarea { width: 100%; height: 80px; margin-top: 12px; padding: 8px; font: 14px Arial, sans-serif; border: 1px solid #ccc; border-radius: 4px; resize: vertical; }
@@ -115,9 +121,9 @@
     <form class="upload" id="upload" role="dialog" aria-modal="true" aria-label="Share your finding">
       <button class="up-x" id="upX" type="button" aria-label="Close">×</button>
       <h2>Share your finding</h2>
-      <label class="drop" id="drop" for="file">Drag &amp; drop a photo here, or <b>choose a file</b></label>
-      <input type="file" id="file" accept="image/*">
-      <img class="pv" id="pv" alt="">
+      <label class="drop" id="drop" for="file">Drag &amp; drop up to 5 photos, or <b>choose files</b></label>
+      <input type="file" id="file" accept="image/*" multiple>
+      <div class="thumbs" id="thumbs"></div>
       <textarea id="caption" maxlength="100" placeholder="Name your finding" aria-label="Name your finding"></textarea>
       <div class="count" id="capCount">0 / 100</div>
       <div class="row">
@@ -345,31 +351,55 @@
     if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', q);   // Safari can't encode WebP
     return out;
   }
-  let prepared = null;
-  let fileSeq = 0;
-  async function handleFile(f) {
-    const seq = ++fileSeq;
-    prepared = null; msg.textContent = '';
-    if (!f) return;
-    if (f.type && !f.type.startsWith('image/')) { msg.textContent = 'Please choose an image file.'; return; }
-    if (f.size > 20 * 1024 * 1024) { $('file').value = ''; msg.textContent = 'This photo is too large (max 20 MB).'; return; }
-    try {
-      const src = await decode(f);
-      const sw = src.width, sh = src.height;
-      // Same size as the archive thumbnails: 400px wide, very tall images capped
-      let w = Math.min(400, sw), h = Math.max(1, Math.round(sh * w / sw));
-      if (h > 1000) { h = 1000; w = Math.max(1, Math.round(sw * h / sh)); }
-      let q = 0.8, img = encode(src, w, h, q);
-      while (img.length > 140000 && q > 0.4) { q -= 0.1; img = encode(src, w, h, q); }
-      const bw = 16, bh = Math.min(40, Math.max(4, Math.round(h * bw / w)));   // always tiny (rule: ≤ 4000 chars)
-      if (seq !== fileSeq) return;   // a newer file was picked meanwhile
-      if (img.length > 148000) { msg.textContent = 'Could not shrink this photo enough. Please try another one.'; return; }
-      prepared = { img, blur: encode(src, bw, bh, 0.6), tw: w, th: h };
-      $('pv').src = img; $('pv').style.display = 'block';
-      drop.innerHTML = 'Change photo: drag &amp; drop, or <b>choose a file</b>';
-    } catch (e) { msg.textContent = 'Could not read this image. Please try a JPG or PNG.'; }
+  // Up to 5 photos per post; each is shrunk in the browser to the archive size (400px wide)
+  const MAX = 5;
+  let photos = [], busy = 0, queue = Promise.resolve();
+  async function prepare(f) {
+    const src = await decode(f);
+    const sw = src.width, sh = src.height;
+    let w = Math.min(400, sw), h = Math.max(1, Math.round(sh * w / sw));
+    if (h > 1000) { h = 1000; w = Math.max(1, Math.round(sw * h / sh)); }
+    let q = 0.8, img = encode(src, w, h, q);
+    while (img.length > 140000 && q > 0.4) { q -= 0.1; img = encode(src, w, h, q); }
+    if (img.length > 148000) throw new Error('too big');
+    const bw = 16, bh = Math.min(40, Math.max(4, Math.round(h * bw / w)));   // tiny blurred preview (rule: ≤ 4000 chars)
+    return { img, blur: encode(src, bw, bh, 0.6), w, h };
   }
-  $('file').onchange = () => handleFile($('file').files[0]);
+  function drawThumbs() {
+    const box = $('thumbs'); box.innerHTML = '';
+    photos.forEach((p, i) => {
+      const d = document.createElement('div'); d.className = 'th';
+      const im = new Image(); im.src = p.img; im.alt = 'Photo ' + (i + 1); d.appendChild(im);
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove photo ' + (i + 1));
+      x.onclick = () => { photos.splice(i, 1); drawThumbs(); };
+      d.appendChild(x);
+      if (i === 0 && photos.length > 1) d.insertAdjacentHTML('beforeend', '<span class="cover">Cover</span>');
+      box.appendChild(d);
+    });
+    for (let i = 0; i < busy; i++) box.insertAdjacentHTML('beforeend', '<div class="th busy">…</div>');
+    const n = photos.length + busy;
+    drop.innerHTML = n === 0 ? 'Drag &amp; drop up to 5 photos, or <b>choose files</b>'
+      : n < MAX ? `${n} / ${MAX} photos · add more: drag &amp; drop, or <b>choose files</b>` : `${MAX} / ${MAX} photos`;
+  }
+  function addFiles(list) {
+    msg.textContent = '';
+    let files = [...list];
+    const room = MAX - photos.length - busy;
+    if (files.length > room) { msg.textContent = `Up to ${MAX} photos per post.`; files = files.slice(0, Math.max(0, room)); }
+    files.forEach(f => {
+      if (f.type && !f.type.startsWith('image/')) { msg.textContent = 'Please choose image files only.'; return; }
+      if (f.size > 20 * 1024 * 1024) { msg.textContent = 'A photo is too large (max 20 MB each).'; return; }
+      busy++;
+      queue = queue.then(async () => {        // one at a time keeps phones responsive
+        try { photos.push(await prepare(f)); }
+        catch (e) { msg.textContent = 'Could not read one of the photos. Please try a JPG or PNG.'; }
+        busy--; drawThumbs();
+      });
+    });
+    drawThumbs();
+    $('file').value = '';
+  }
+  $('file').onchange = () => addFiles($('file').files);
   const cap = $('caption'), capCount = $('capCount');
   const updCount = () => { const n = cap.value.length; capCount.textContent = n + ' / 100'; capCount.classList.toggle('full', n >= 100); };
   cap.addEventListener('input', updCount);
@@ -377,17 +407,18 @@
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach(t => bg.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(t => bg.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === bg) drop.classList.remove('over'); }));
-  bg.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) handleFile(f); });
-  // Dropping a photo onto the page (outside the window) opens the upload window instead of leaving the site
+  bg.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  // Dropping photos onto the page (outside the window) opens the upload window instead of leaving the site
   addEventListener('dragover', e => { if (!bg.classList.contains('open') && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   addEventListener('drop', e => {
     if (bg.classList.contains('open') || !e.dataTransfer || !e.dataTransfer.files.length) return;
-    e.preventDefault(); openUp(); handleFile(e.dataTransfer.files[0]);
+    e.preventDefault(); openUp(); addFiles(e.dataTransfer.files);
   });
 
   form.onsubmit = async e => {
     e.preventDefault();
-    if (!prepared) { msg.textContent = 'Please choose a photo.'; return; }
+    if (busy) { msg.textContent = 'Still preparing your photos…'; return; }
+    if (!photos.length) { msg.textContent = 'Please choose at least one photo.'; return; }
     let last = 0; try { last = +localStorage.getItem('adhocistsLastUpload') || 0; } catch (_) {}
     if (Date.now() - last < 60000) { msg.textContent = 'Please wait a minute before uploading again.'; return; }
     $('send').disabled = true; msg.textContent = 'Uploading…';
@@ -403,15 +434,16 @@
       const r = await fetch(`${FS}:commit?key=${KEY}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ writes: [
-          doc('adhocistsFeed', { status: str('pending'), blur: str(prepared.blur), tw: int(prepared.tw), th: int(prepared.th) }),
-          doc('adhocistsSubmissions', { img: str(prepared.img), caption: str($('caption').value.trim().slice(0, 100)) })
+          doc('adhocistsFeed', { status: str('pending'), blur: str(photos[0].blur), tw: int(photos[0].w), th: int(photos[0].h) }),
+          doc('adhocistsSubmissions', Object.assign(
+            { caption: str($('caption').value.trim().slice(0, 100)) },
+            ...photos.slice(0, MAX).map((p, i) => ({ [i ? 'img' + (i + 1) : 'img']: str(p.img) }))))
         ] })
       });
       if (!r.ok) throw new Error('upload ' + r.status);
       try { localStorage.setItem('adhocistsLastUpload', Date.now()); } catch (_) {}
       msg.textContent = '';
-      form.reset(); $('pv').style.display = 'none'; prepared = null; updCount();
-      drop.innerHTML = 'Drag &amp; drop a photo here, or <b>choose a file</b>';
+      form.reset(); photos = []; drawThumbs(); updCount();
       closeUp();
       toast('Thanks! Your finding is under review.');
       loadFeed();
