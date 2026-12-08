@@ -29,6 +29,8 @@
   .head p { max-width: 560px; margin: 0 auto 10px; line-height: 1.5; color: #333; }
   .head .meta { font-size: 0.9em; color: #777; }
   .head .meta a, .head p a { color: blue; }
+  .head .meta a.gone { text-decoration: line-through; }
+  .head .meta { line-height: 1.6; }
 
   .grid { display: flex; gap: 8px; align-items: flex-start; }
   .col { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -91,7 +93,7 @@
   <header class="head">
     <h1>Adhocist Archive</h1>
     <p><a href="ad_hoc_products.html">Adhocists</a> are people who use available resources in new ways to solve problems efficiently.<br>Have you found one? Share your findings <button class="here-btn" id="shareBtn" type="button">here</button>.</p>
-    <div class="meta"><span id="count">379</span> posts · <a href="https://www.instagram.com/adhocists/" target="_blank" rel="noopener">@adhocists</a></div>
+    <div class="meta">Archived from <a class="gone" href="https://www.instagram.com/adhocists/" target="_blank" rel="noopener">@adhocists</a> (2023.08–2026.11)<br><span id="count">379</span> posts</div>
   </header>
   <div class="up-bg" id="upBg">
     <form class="upload" id="upload" role="dialog" aria-modal="true" aria-label="Share your finding">
