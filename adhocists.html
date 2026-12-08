@@ -54,7 +54,9 @@
   #sentinel { height: 1px; }
 
   /* Pending (not yet approved) submissions: blurred with a label */
-  .tile.pending img { transform: scale(1.1); }   /* tiny 16px preview scaled up = already blurred; no costly CSS filter */
+  /* Soft blur over the tiny 16px preview. Only a handful of tiles are ever pending, and the grid is hidden
+     while the upload window is open on phones, so this doesn't affect typing or scrolling. */
+  .tile.pending img { filter: blur(12px); transform: scale(1.2); }
   .tile.pending .badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; background: rgba(255,255,255,.85);
          color: #333; font-size: 12px; padding: 5px 10px; border-radius: 12px; white-space: nowrap; text-align: center; line-height: 1.35; }
   .tile.pending .badge small { display: block; font-size: 10px; color: #666; }
