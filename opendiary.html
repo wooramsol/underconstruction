@@ -175,7 +175,7 @@
 </div>
 
 <div class="input-container">
-  <textarea id="post-content" rows="1" 
+  <textarea id="post-content" rows="1" maxlength="1000" 
     placeholder="How have you been?" 
     oninput="autoResize(this); checkInput(this, 'post-submit')"></textarea>
   <button id="post-submit" class="post-submit-btn" disabled>Post</button>
@@ -226,7 +226,7 @@
 
   async function submitPost() {
     const textarea = document.getElementById('post-content');
-    const content = textarea.value.trim();
+    const content = textarea.value.trim().slice(0, 1000);
     if (!content) return;
     await db.collection('posts').add({ content, createdAt: new Date() });
     textarea.value = '';
@@ -236,7 +236,7 @@
   document.getElementById('post-submit').addEventListener('click', submitPost);
 
   async function submitComment(postId, textarea) {
-    const content = textarea.value.trim();
+    const content = textarea.value.trim().slice(0, 500);
     if (!content) return;
     await db.collection('posts').doc(postId).collection('comments').add({
       content: content,
@@ -263,7 +263,7 @@
             <p style="margin:0; padding-right:25px; white-space: pre-wrap;">${escapeHtml(post.content)}</p>
             <small>${formatDate(timeObj)}</small>
             <div class="input-container" style="margin-top:10px;">
-              <textarea class="reply-input" rows="1" placeholder="Reply..." 
+              <textarea class="reply-input" rows="1" maxlength="500" placeholder="Reply..." 
                 oninput="autoResize(this); checkInput(this, this.nextElementSibling)"></textarea>
               <button class="comment-submit-btn" disabled>Reply</button>
             </div>
