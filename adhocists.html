@@ -156,8 +156,8 @@
       return el;
     }
     const first = p.m[0], isVideo = !!first.v;
-    const capHtml = p.c ? (p.user ? esc(p.c) : fmt(p.c)) : '';   // visitor captions: plain text, no links
-    el.innerHTML = `<img src="${p.src || `adhocists/t/${p.id}.webp?v=3`}" alt="${esc((p.c.split('\n')[0] || 'Adhocists post').slice(0, 100))}" loading="lazy" width="${p.tw}" height="${p.th}">` +
+    const capHtml = p.c ? (p.user || p.id[0] === 'u' ? esc(p.c) : fmt(p.c)) : '';   // visitor captions: plain text, no links
+    el.innerHTML = `<img src="${p.src || `adhocists/t/${p.id}.${p.x || 'webp'}?v=3`}" alt="${esc((p.c.split('\n')[0] || 'Adhocists post').slice(0, 100))}" loading="lazy" width="${p.tw}" height="${p.th}">` +
       (p.c ? `<div class="cap"><div class="ct">${capHtml}</div></div>` : '') +
       (isVideo && p.m.length === 1 ? ICON_VIDEO : '');
     if (p.c) el.classList.add('has-cap');
@@ -175,7 +175,7 @@
         const m = p.m[k], img = el.querySelector('img');
         stop(el); const v = el.querySelector('video'); if (v) v.remove();
         if (m.v) { if (m.p) img.src = 'adhocists/' + m.p; play(el, m); }
-        else img.src = k === 0 ? `adhocists/t/${p.id}.webp?v=3` : 'adhocists/' + m.s;
+        else img.src = k === 0 ? `adhocists/t/${p.id}.${p.x || 'webp'}?v=3` : 'adhocists/' + m.s;
         el.dataset.k = k;
         btn.textContent = `${k + 1}/${p.m.length} ›`;
       };
@@ -223,11 +223,14 @@
 
   let archive = [], feed = [];
   function render() {
-    list = feed.concat(archive);
-    document.getElementById('count').textContent = archive.length + feed.filter(p => !p.pending).length;
+    const have = new Set(archive.map(p => p.id));
+    const extra = feed.filter(p => !have.has(p.id));   // approved posts already in the archive aren't shown twice
+    list = extra.concat(archive);
+    document.getElementById('count').textContent = archive.length + extra.filter(p => !p.pending).length;
     lastN = colCount(); layout();
   }
-  fetch('adhocists/posts.json?v=3').then(r => r.json()).then(d => { archive = d; render(); });
+  // no-cache: revalidate every visit so newly approved posts show up as soon as the site redeploys
+  fetch('adhocists/posts.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { archive = d; render(); });
 
   // ---- Visitor submissions (Firebase is loaded after the archive so the page stays fast)
   const FB = 'https://www.gstatic.com/firebasejs/9.22.2/';

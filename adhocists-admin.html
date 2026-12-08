@@ -21,17 +21,26 @@
   .item .acts { display: flex; gap: 8px; }
   .empty { color: #888; }
   #who { font-size: 0.9em; color: #555; }
+  .gh { margin-top: 14px; padding: 10px 12px; background: #f6f6f6; border-radius: 6px; font-size: 0.9em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .gh input { width: 320px; max-width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 4px; font: 0.95em monospace; }
+  .status { font-size: 0.85em; color: #555; margin-top: 8px; }
 </style>
 </head>
 <body>
 <p><a href="adhocists.html">← Adhocist Archive</a></p>
 <h1>Adhocist Archive — submissions</h1>
 <div class="bar"><button id="login">Sign in with Google</button><button id="logout" hidden>Sign out</button><span id="who"></span></div>
+<div class="gh" id="gh" hidden>
+  <span id="ghState"></span>
+  <span id="ghForm"><input id="ghToken" type="password" placeholder="GitHub token (repo contents: read & write)" autocomplete="off"><button id="ghSave">Save</button></span>
+  <button id="ghClear" hidden>Forget token</button>
+</div>
 
 <div id="panel" hidden>
   <h2>Waiting for approval</h2>
   <div id="pending"></div>
-  <h2>Approved (visitor uploads)</h2>
+  <h2>Approved, waiting for the site to update</h2>
+  <p class="empty" style="margin-top:-4px">These are already saved to the archive on GitHub. They disappear from this list once the site has redeployed (1–2 minutes).</p>
   <div id="approved"></div>
 </div>
 
@@ -56,38 +65,133 @@ auth.onAuthStateChanged(u => {
   $('login').hidden = !!u; $('logout').hidden = !u;
   $('who').textContent = u ? u.email : '';
   $('panel').hidden = !u;
-  if (u) load();
+  if (u) load(); else $('gh').hidden = true;
 });
 
-async function load() {
+// ---------- GitHub: approved posts are committed straight into the static archive ----------
+const GH = { owner: 'wooramsol', repo: 'underconstruction', branch: 'main' };
+const TOKEN_KEY = 'adhocistsGhToken';
+const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; } };
+function showGh() {
+  const t = getToken();
+  $('gh').hidden = false;
+  $('ghState').textContent = t ? 'GitHub connected — Approve saves to the archive.' : 'GitHub not connected — needed to approve.';
+  $('ghForm').hidden = !!t; $('ghClear').hidden = !t;
+}
+$('ghSave').onclick = async () => {
+  const t = $('ghToken').value.trim(); if (!t) return;
   try {
-    const [subs, feed] = await Promise.all([
+    const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}`, { headers: { Authorization: 'Bearer ' + t } });
+    const j = await r.json();
+    if (!r.ok || !j.permissions || !j.permissions.push) throw new Error(j.message || 'This token cannot write to the repository.');
+    localStorage.setItem(TOKEN_KEY, t); $('ghToken').value = ''; showGh();
+  } catch (e) { alert('Token check failed: ' + e.message); }
+};
+$('ghClear').onclick = () => { try { localStorage.removeItem(TOKEN_KEY); } catch (_) {} showGh(); };
+
+async function gh(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path}`, {
+    ...opts, headers: { Authorization: 'Bearer ' + getToken(), Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
+  });
+  const j = r.status === 204 ? {} : await r.json();
+  if (!r.ok) throw new Error(`${r.status} ${j.message || ''}`);
+  return j;
+}
+const b64ToText = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0)));
+
+// One commit: optionally add/remove a thumbnail, and rewrite posts.json with `edit(list)`
+async function commitArchive(message, edit, addFile, removePath) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ref = await gh(`/git/ref/heads/${GH.branch}`);
+    const head = await gh(`/git/commits/${ref.object.sha}`);
+    const cur = await gh(`/contents/adhocists/posts.json?ref=${ref.object.sha}`);
+    const list = JSON.parse(b64ToText(cur.content));
+    const next = edit(list);
+    const tree = [{ path: 'adhocists/posts.json', mode: '100644', type: 'blob', content: JSON.stringify(next) }];
+    if (addFile) {
+      const blob = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: addFile.base64, encoding: 'base64' }) });
+      tree.push({ path: addFile.path, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    if (removePath) tree.push({ path: removePath, mode: '100644', type: 'blob', sha: null });
+    const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
+    const c = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: t.sha, parents: [ref.object.sha] }) });
+    try { await gh(`/git/refs/heads/${GH.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); return; }
+    catch (e) { if (!/^422/.test(e.message) || attempt === 2) throw e; }   // branch moved meanwhile: retry on top of it
+  }
+}
+
+// Always store a WebP thumbnail (same format as the rest of the archive)
+async function toWebp(dataUrl) {
+  if (dataUrl.startsWith('data:image/webp')) return dataUrl;
+  const im = new Image(); im.src = dataUrl; await im.decode();
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  c.getContext('2d').drawImage(im, 0, 0);
+  const out = c.toDataURL('image/webp', 0.8);
+  return out.startsWith('data:image/webp') ? out : dataUrl;
+}
+
+async function approve(doc, f, s, statusEl) {
+  if (!getToken()) { alert('Connect GitHub first (token box at the top).'); return false; }
+  const id = 'u' + doc.id;
+  const img = await toWebp(s.img);
+  const isWebp = img.startsWith('data:image/webp');
+  const ext = isWebp ? 'webp' : 'jpg';
+  const entry = { id, t: f.createdAt ? f.createdAt.seconds : Math.floor(Date.now() / 1000), c: s.caption || '', m: [{ w: f.tw, h: f.th }], tw: f.tw, th: f.th };
+  if (!isWebp) entry.x = 'jpg';
+  statusEl.textContent = 'Saving to the archive on GitHub…';
+  await commitArchive(`Adhocist Archive: add visitor post ${id}`,
+    list => [entry, ...list.filter(p => p.id !== id)].sort((a, b) => b.t - a.t),
+    { path: `adhocists/t/${id}.${ext}`, base64: img.split(',')[1] });
+  statusEl.textContent = 'Saved. Showing it on the site…';
+  // Show it right away from Firestore until the redeployed site serves it from the archive
+  const b = db.batch();
+  b.update(doc.ref, { status: 'approved', img: s.img, caption: s.caption || '' });
+  b.delete(db.collection('adhocistsSubmissions').doc(doc.id));
+  await b.commit();
+  return true;
+}
+
+async function liveArchiveIds() {
+  try {
+    const r = await fetch('adhocists/posts.json', { cache: 'no-cache' });
+    return new Set((await r.json()).map(p => p.id));
+  } catch (_) { return new Set(); }
+}
+
+async function load() {
+  showGh();
+  try {
+    const [subs, feed, live] = await Promise.all([
       db.collection('adhocistsSubmissions').orderBy('createdAt', 'asc').get(),
-      db.collection('adhocistsFeed').orderBy('createdAt', 'desc').get()
+      db.collection('adhocistsFeed').orderBy('createdAt', 'desc').get(),
+      liveArchiveIds()
     ]);
     const subMap = {}; subs.forEach(d => subMap[d.id] = d.data());
     const pend = $('pending'), appr = $('approved');
     pend.innerHTML = ''; appr.innerHTML = '';
+    const cleanup = db.batch(); let cleaned = 0;
     feed.forEach(doc => {
       const f = doc.data(), s = subMap[doc.id];
       const approved = f.status === 'approved';
+      // Approved and already served by the site → Firestore copy is no longer needed
+      if (approved && live.has('u' + doc.id)) { cleanup.delete(doc.ref); cleaned++; return; }
       const img = approved ? f.img : (s && s.img);
       const cap = approved ? f.caption : (s && s.caption);
       const el = document.createElement('div'); el.className = 'item';
       el.innerHTML = `<img src="${isImg(img) ? img : ''}" alt="">
         <div class="body"><p class="cap">${esc(cap || '(no caption)')}</p>
         <div class="meta">${when(f.createdAt)}${!approved && !s ? ' · original missing' : ''}</div>
-        <div class="acts">${!approved && s ? '<button class="ok">Approve</button>' : ''}<button class="del">Delete</button></div></div>`;
+        <div class="acts">${!approved && s ? '<button class="ok">Approve</button>' : ''}${approved ? '' : '<button class="del">Delete</button>'}</div>
+        <div class="status"></div></div>`;
+      const st = el.querySelector('.status');
       const ok = el.querySelector('.ok');
       if (ok) ok.onclick = async () => {
         ok.disabled = true;
-        const b = db.batch();
-        b.update(doc.ref, { status: 'approved', img: s.img, caption: s.caption || '' });
-        b.delete(db.collection('adhocistsSubmissions').doc(doc.id));
-        await b.commit().catch(e => alert(e.message));
-        load();
+        try { if (await approve(doc, f, s, st)) load(); else ok.disabled = false; }
+        catch (e) { st.textContent = 'Failed: ' + e.message; ok.disabled = false; }
       };
-      el.querySelector('.del').onclick = async () => {
+      const del = el.querySelector('.del');
+      if (del) del.onclick = async () => {
         if (!confirm('Delete this post?')) return;
         const b = db.batch();
         b.delete(doc.ref);
@@ -97,8 +201,9 @@ async function load() {
       };
       (approved ? appr : pend).appendChild(el);
     });
+    if (cleaned) cleanup.commit().catch(() => {});
     if (!pend.children.length) pend.innerHTML = '<p class="empty">Nothing waiting.</p>';
-    if (!appr.children.length) appr.innerHTML = '<p class="empty">None yet.</p>';
+    if (!appr.children.length) appr.innerHTML = '<p class="empty">None.</p>';
   } catch (e) {
     $('pending').innerHTML = `<p class="empty">Could not load: ${esc(e.message)}<br>Check that this account is the admin in the Firestore rules.</p>`;
   }
