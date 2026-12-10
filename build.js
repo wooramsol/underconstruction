@@ -19,4 +19,4 @@ const { out, hash } = new Function(code + '\nreturn { out: projectsHTML(), hash:
 html = html.replace(/<main id="project-container" data-build="[^"]*"><!-- PROJECTS:START -->[\s\S]*?<!-- PROJECTS:END --><\/main>/,
   `<main id="project-container" data-build="${hash}"><!-- PROJECTS:START -->${out}<!-- PROJECTS:END --></main>`);
 fs.writeFileSync(file, html);
-console.log('index.html: pre-rendered', (out.match(/class="project-item"/g) || []).length, 'projects, hash', hash);
+console.log('index.html: pre-rendered', (out.match(/class="project-item[" ]/g) || []).length, 'projects, hash', hash);

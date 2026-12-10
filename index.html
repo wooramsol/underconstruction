@@ -124,6 +124,9 @@
             .project-images a { flex: 1 1 100%; }
             .project-images img, .project-images video { width: 100%; height: auto; max-width: 100%; max-height: none; }
             .project-images a:not(.main) { display: none; } 
+            /* pair: two tall media side by side on phones too (e.g. Candles) */
+            .project-item.pair .project-images { gap: 6px; flex-wrap: nowrap; }
+            .project-item.pair .project-images a { display: block; flex: 1 1 50%; }
             .project-description { min-width: 100%; margin: 15px 0; }
         }
     </style>
@@ -142,8 +145,8 @@
     </nav>
     <hr class="header-line">
 
-    <main id="project-container" data-build="340458320"><!-- PROJECTS:START -->
-                <section class="project-item">
+    <main id="project-container" data-build="2016652901"><!-- PROJECTS:START -->
+                <section class="project-item pair">
                     <div class="project-images">
                         
                             <a href="candles" class="main">
@@ -155,12 +158,11 @@
                             </a>
                         
                     </div>
-                    <div class="project-description"><h2 class="project-title">Candles</h2>The smell of Zippo fluid always takes me back to the kerosene heater I used as a kid.
-Flip it over and it works just like a regular tealight.
+                    <div class="project-description"><h2 class="project-title">Candles</h2>Variations on the candle, made from what's at hand.
 
 Download STL file:
-<a href="https://cults3d.com/en/3d-model/home/zippo-candle" target="_blank" rel="noopener">https://cults3d.com/en/3d-model/home/zippo-candle</a>
-<a href="https://makerworld.com/en/@wooramsol/upload" target="_blank" rel="noopener">https://makerworld.com/en/@wooramsol/upload</a></div>
+<a href="https://makerworld.com/@wooramsol/upload" target="_blank" rel="noopener">https://makerworld.com/@wooramsol/upload</a>
+<a href="https://cults3d.com/users/Ramsol/3d-models" target="_blank" rel="noopener">https://cults3d.com/users/Ramsol/3d-models</a></div>
                 </section>
                 <hr>
             
@@ -669,7 +671,7 @@ Available on the Chrome Web Store: <a href="https://chromewebstore.google.com/de
 
     <script>
         const projectData = [
-            { folder: 'candles', title: 'Candles', images: ['main.mp4', 'demo.mp4'], poster: 'poster.webp', mediaSize: [338, 600], media: { 'demo.mp4': { poster: 'poster_demo.webp' } }, main: 0, desc: `The smell of Zippo fluid always takes me back to the kerosene heater I used as a kid.\nFlip it over and it works just like a regular tealight.\n\nDownload STL file:\n<a href="https://cults3d.com/en/3d-model/home/zippo-candle" target="_blank" rel="noopener">https://cults3d.com/en/3d-model/home/zippo-candle</a>\n<a href="https://makerworld.com/en/@wooramsol/upload" target="_blank" rel="noopener">https://makerworld.com/en/@wooramsol/upload</a>` },
+            { folder: 'candles', title: 'Candles', pair: true, images: ['main.mp4', 'demo.mp4'], poster: 'poster.webp', mediaSize: [338, 600], media: { 'demo.mp4': { poster: 'poster_demo.webp' } }, main: 0, desc: `Variations on the candle, made from what's at hand.\n\nDownload STL file:\n<a href="https://makerworld.com/@wooramsol/upload" target="_blank" rel="noopener">https://makerworld.com/@wooramsol/upload</a>\n<a href="https://cults3d.com/users/Ramsol/3d-models" target="_blank" rel="noopener">https://cults3d.com/users/Ramsol/3d-models</a>` },
             { folder: 'let_there_be_light', title: 'Let there be light', link: 'https://www.youtube.com/shorts/7NMi1px5aP8', images: ['main.mp4'], poster: 'poster.webp', mediaSize: [480, 600], main: 0, desc: `I found a way to save on my electric bill.\n\nThe bulb is off. The light is pure code.\nA WebGL shader paints it in real time, while MediaPipe finds your hands and body so the glow lands where it should.\n\nI first tried training a model on the bulb, but clear glass is really hard to track, so I stuck a green sticker on it instead. Any ideas for detecting a clear bulb in the dark?\n\nDemo: <a href="https://www.youtube.com/shorts/7NMi1px5aP8" target="_blank" rel="noopener">https://www.youtube.com/shorts/7NMi1px5aP8</a>` },
             { folder: 'ad_hoc_lamp', title: 'Ad Hoc Lamp', images: ['1.webp', '2.webp'], main: 0, desc: `Make your own lamp using paper, a wine bottle, and more.\nNow with improved durability and usability.\n\nDownload STL file:\n<a href="https://cults3d.com/en/3d-model/home/ad-hoc-lamp-2026" target="_blank" rel="noopener">https://cults3d.com/en/3d-model/home/ad-hoc-lamp-2026</a>` },
             { folder: 'makemecubemaster', title: 'Make Me Cube Master', link: 'https://wooramsol.github.io/makemecubemaster/', images: ['main.mp4'], poster: 'poster.webp', mediaSize: [338, 600], main: 0, desc: `Have you heard of God‘s Number?\nEvery 3×3 Rubik’s Cube can be solved in 20 moves or fewer. It was mathematically proven in 2010. Finding that shortest solution yourself is nearly impossible.\n\nBut computers can.\nI built a tool that lets you follow the shortest solution, step by step.\n1. Colour calibration: Scan all 6 sticker colours for your lighting\n2. Scanning: Capture all 6 faces of your scrambled cube with the front camera (If a colour looks wrong, tap that face in the bar to re-scan)\n3. Computing: The solver finds a sequence within 20 moves\n4. Solution: Follow the 3D guide\n\nDemo: <a href="https://www.youtube.com/shorts/P-S4AqNKu9Q" target="_blank" rel="noopener">https://www.youtube.com/shorts/P-S4AqNKu9Q</a>` },
@@ -777,7 +779,7 @@ Available on the Chrome Web Store: <a href="https://chromewebstore.google.com/de
         // result into <main> so search engines and link previews see the projects without JS.
         function projectsHTML() {
             return projectData.map((p, pIdx) => `
-                <section class="project-item">
+                <section class="project-item${p.pair ? ' pair' : ''}">
                     <div class="project-images">
                         ${p.images.map((img, idx) => `
                             <a href="${p.link || `${p.folder}`}"${p.link ? ' target="_blank" rel="noopener"' : ''} class="${idx === p.main ? 'main' : ''}">
