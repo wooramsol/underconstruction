@@ -51,7 +51,7 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 
 1. 프로젝트 폴더를 만듭니다. 폴더 이름은 소문자와 밑줄을 씁니다(예: `ad_hoc_lamp`).
 2. 이미지를 위 기준으로 변환해 넣습니다. 메인 이미지로 쓸 것은 `t_` 썸네일도 만듭니다.
-3. 상세 페이지가 필요하면 **`_project_template.html`을 복사**해서 `폴더이름.html`로 만듭니다.
+3. 상세 페이지가 필요하면 **`_project_template.html`을 복사**해서 `폴더이름.html`로 만듭니다. 파일 이름에는 `.html`이 붙지만, 사이트 주소는 `.html` 없이 `wooramsol.com/폴더이름`으로 씁니다(아래 "주소 규칙" 참고).
    - 제목, 설명, 이미지 목록을 채웁니다.
    - 각 `<img>`에는 실제 `width`/`height`와 `loading="lazy"`를 넣습니다. Masonry 배치에 필요합니다.
 4. `index.html`의 `projectData` 맨 위에 항목을 추가합니다.
@@ -67,12 +67,19 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 
 - `images`: 메인에 보일 이미지/영상 파일들
 - `main`: 모바일에서 보여줄 대표 이미지의 순번(0부터)
-- `link`: 있으면 썸네일 클릭 시 그 주소로 새 탭에서 이동하고, 없으면 `폴더이름.html`로 이동합니다.
+- `link`: 있으면 썸네일 클릭 시 그 주소로 새 탭에서 이동하고, 없으면 `폴더이름`(상세 페이지)으로 이동합니다.
 - `desc`: 줄바꿈은 `\n`입니다. 링크는 `<a href="…" target="_blank" rel="noopener">…</a>`로 넣습니다.
 - 본문 끝 데모 링크는 한 줄 띄우고 `Demo: 링크` 형식으로 씁니다.
 
 5. **`node build.js`를 실행합니다.** 메인페이지 프로젝트 목록을 `index.html`에 HTML로 미리 써 넣는 단계입니다. 검색엔진과 링크 미리보기가 JS 없이도 프로젝트를 읽을 수 있게 해줍니다. 빠뜨려도 화면은 정상으로 보이지만(JS가 다시 그림), 검색에는 옛 목록이 노출됩니다.
-6. 상세 페이지를 만들었다면 **`og.jpg`**(1200×630, 대표 이미지를 잘라서 JPEG 품질 82)를 프로젝트 폴더에 넣고, **`sitemap.xml`**에 주소를 추가합니다.
+6. 상세 페이지를 만들었다면 **`og.jpg`**(1200×630, 대표 이미지를 잘라서 JPEG 품질 82)를 프로젝트 폴더에 넣고, **`sitemap.xml`**에 주소를 추가합니다(`https://wooramsol.com/폴더이름`, `.html` 없이).
+
+### 주소 규칙 (`.html` 숨기기)
+
+- 사이트 안의 모든 링크, `canonical`, `og:url`, `sitemap.xml`은 **`.html` 없는 주소**를 씁니다. 예: `href="zippo_candle"`, `https://wooramsol.com/zippo_candle`
+- 메인으로 돌아가는 링크는 `href="/"`, 절대 주소는 `https://wooramsol.com/`입니다(`index.html` 쓰지 않기).
+- GitHub Pages가 `/폴더이름` 요청에 `폴더이름.html`을 자동으로 보여줍니다. 같은 이름의 이미지 폴더가 있어도 괜찮습니다.
+- 예전 `.html` 주소도 계속 열리므로 이미 공유된 링크는 깨지지 않습니다.
 
 ---
 
