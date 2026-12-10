@@ -80,6 +80,7 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 - 메인으로 돌아가는 링크는 `href="/"`, 절대 주소는 `https://wooramsol.com/`입니다(`index.html` 쓰지 않기).
 - GitHub Pages가 `/폴더이름` 요청에 `폴더이름.html`을 자동으로 보여줍니다. 같은 이름의 이미지 폴더가 있어도 괜찮습니다.
 - 예전 `.html` 주소도 계속 열리므로 이미 공유된 링크는 깨지지 않습니다.
+- 모든 페이지 `<head>`에 주소 정리 스크립트(`show clean URLs`)가 있어서, 예전 주소(`/index.html`, `/zippo_candle.html`)로 들어와도 주소창에는 `/`, `/zippo_candle`로 바뀌어 보입니다. 템플릿에도 들어 있으니 새 페이지에서 지우지 마세요.
 
 ---
 
