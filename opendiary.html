@@ -276,7 +276,7 @@
                 oninput="autoResize(this); checkInput(this, this.nextElementSibling)"></textarea>
               <button class="comment-submit-btn" disabled>Reply</button>
             </div>
-            <div id="comments-${doc.id}"></div>
+            <div id="comments-${escapeHtml(doc.id)}"></div>
           `;
 
           const replyInput = postDiv.querySelector('.reply-input');
