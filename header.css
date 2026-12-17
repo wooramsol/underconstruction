@@ -11,7 +11,7 @@
 }
 .gh-title-wrap { margin: 0; font-size: inherit; font-weight: inherit; }
 .gh-title {
-  font: bold 1.5em/1.2 Arial, sans-serif; color: #000; text-decoration: none; white-space: nowrap;
+  font: bold 1.5em/1.2 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #000; text-decoration: none; white-space: nowrap;
 }
 .gh-icons { display: flex; gap: 4px; }
 .gh-icons a {
@@ -25,7 +25,7 @@
 /* name bubble on hover (desktop) */
 .gh-icons a::after {
   content: attr(data-tip); position: absolute; top: 44px; right: 0; white-space: nowrap;
-  font: 12px Arial, sans-serif; color: #fff; background: rgba(0, 0, 0, .8);
+  font: 12px "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #fff; background: rgba(0, 0, 0, .8);
   padding: 4px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .12s;
 }
 .gh-icons a:hover::after { opacity: 1; }

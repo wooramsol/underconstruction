@@ -30,7 +30,7 @@
   body { 
     max-width: 600px; 
     margin: auto; 
-    font-family: 'Arial', sans-serif; 
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; 
     padding: 0.75rem; 
     line-height: 1.5;
     background-color: #f9f9f9; 
@@ -154,7 +154,7 @@
   .meta small { margin: 0; }
   .reply-toggle {
     background: none; border: none; padding: 2px 0; cursor: pointer;
-    color: #007bff; font: 0.8rem Arial, sans-serif;
+    color: #007bff; font: 0.8rem "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   }
   .reply-toggle:hover { text-decoration: underline; }
   .reply-box { margin: 6px 0 0; }
@@ -162,7 +162,7 @@
   .reply-box textarea { margin: 0; }
   .load-more {
     display: block; margin: 14px auto 30px; padding: 7px 16px; cursor: pointer;
-    background: #fff; color: #007bff; border: 1px solid #ddd; border-radius: 4px; font: 0.9rem Arial, sans-serif;
+    background: #fff; color: #007bff; border: 1px solid #ddd; border-radius: 4px; font: 0.9rem "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   }
   .load-more:hover { background: #f5f7ff; border-color: #bbb; }
   .load-more:disabled { color: #aaa; cursor: default; }
@@ -171,7 +171,7 @@
   /* "← Back" — identical on every page */
   .back-link {
       position: fixed; top: 10px; left: 10px; z-index: 1000;
-      padding: 5px 10px; font: 14.4px/1.6 Arial, sans-serif;
+      padding: 5px 10px; font: 14.4px/1.6 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
       background: rgba(255, 255, 255, 0.8); color: blue; text-decoration: none;
       border: 1px solid #ddd; border-radius: 4px;
       transition: background .12s, border-color .12s, transform .05s;
@@ -182,6 +182,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 </head>
 <body>
 
