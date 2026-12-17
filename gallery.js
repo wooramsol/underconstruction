@@ -24,6 +24,7 @@
       b.type = 'button'; b.className = 'sound-btn'; b.textContent = '🔊 Tap for sound';
       wrap.appendChild(b);
       b.addEventListener('click', function () {
+        if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
         v.muted = false; v.currentTime = 0; v.play();
         wrap.classList.add('sound-on');
       });
@@ -74,4 +75,23 @@
   var slug = decodeURIComponent(location.pathname.replace(/^\/|\.html$/g, ''));
   var t = document.querySelector('.gh-title');
   if (t && slug) t.setAttribute('href', '/#' + encodeURIComponent(slug));
+})();
+
+// Project-page videos load and play only while on screen (data-src → src), so a page with several
+// videos doesn't download all of them up front. Off screen they pause.
+(function () {
+  var vids = document.querySelectorAll('.gallery video[data-src]');
+  if (!vids.length) return;
+  function start(v) {
+    if (!v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'auto'; }
+    var p = v.play(); if (p) p.catch(function () {});
+  }
+  if (!('IntersectionObserver' in window)) { vids.forEach(start); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) start(e.target);
+      else if (e.target.getAttribute('src')) e.target.pause();
+    });
+  }, { rootMargin: '300px 0px', threshold: 0.01 });
+  vids.forEach(function (v) { v.muted = true; io.observe(v); });
 })();

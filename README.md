@@ -73,6 +73,9 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 - 링크는 **주소를 그대로 노출하지 않고 문구 자체를 링크로** 씁니다. 본문 끝에 한 줄 띄우고 `<a href="…" target="_blank" rel="noopener">Demo</a>`처럼 씁니다.
 - 다운로드는 `Download`, 설명 영상은 `How does it work`처럼 문구를 링크로 씁니다. 파일 종류(STL, CAD)는 적지 않습니다.
 - 소리가 중요한 영상은 상세 페이지 `<video>`에 `data-sound`를 붙이면 가운데에 "🔊 Tap for sound" 버튼이 생깁니다(`gallery.js`).
+- 상세 페이지 영상은 `src` 대신 **`data-src`**로 넣고 `autoplay` 없이 `preload="none"`, `style="aspect-ratio:가로/세로"`를 붙입니다. 화면에 들어올 때만 받아서 재생하고, 나가면 멈춥니다(`gallery.js`). 예:
+  `<video data-src="폴더/1.mp4" poster="폴더/poster_1.webp" width="676" height="1200" muted loop playsinline preload="none" style="aspect-ratio:676/1200" data-sound aria-label="…"></video>`
+- Adhocist Archive 영상은 소리 없이(`-an`) CRF 30으로 저장합니다. 화면에서 항상 음소거로 재생되기 때문입니다.
 
 5. **`node build.js`를 실행합니다.** 상세 페이지들의 이전·다음 프로젝트 링크(`PROJECT-NAV`)도 메인 순서대로 함께 갱신됩니다. 메인페이지 프로젝트 목록을 `index.html`에 HTML로 미리 써 넣는 단계입니다. 검색엔진과 링크 미리보기가 JS 없이도 프로젝트를 읽을 수 있게 해줍니다. 빠뜨려도 화면은 정상으로 보이지만(JS가 다시 그림), 검색에는 옛 목록이 노출됩니다.
 6. 상세 페이지를 만들었다면 **`og.jpg`**(1200×630, 대표 이미지를 잘라서 JPEG 품질 82)를 프로젝트 폴더에 넣고, **`sitemap.xml`**에 주소를 추가합니다(`https://wooramsol.com/폴더이름`, `.html` 없이).
@@ -107,6 +110,8 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 ---
 
 ## 4. 레이아웃 규칙
+
+- **글꼴:** 모든 페이지가 Pretendard를 씁니다. 외부 CDN이 아니라 사이트 안의 `/fonts/pretendard/`에서 제공합니다(SIL OFL 1.1, `LICENSE.txt`). 페이지에는 `<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css" media="print" onload="this.media='all'">`을 넣습니다. 글자 묶음별로 나뉘어 있어서 페이지에 쓰인 글자의 파일만 받습니다.
 
 - **메인페이지 (데스크톱):** 이미지(높이 300px) 옆에 텍스트가 붙습니다. 텍스트는 남은 폭에 맞춰 줄이 바뀝니다. 텍스트 칸이 220px보다 좁아지면 이미지가 비율을 유지하며 작아집니다. 텍스트가 이미지 아래로 내려가거나 화면 밖으로 나가지 않습니다.
 - **메인페이지 (모바일, 폭 850px 이하):** 대표 이미지 1장 → 텍스트, 세로 1열입니다.

@@ -30,7 +30,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css?v=5">
   <link rel="stylesheet" href="gallery.css?v=5">
-  <script src="gallery.js?v=5" defer></script>
+  <script src="gallery.js?v=6" defer></script>
   <style>
     body {
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
@@ -61,8 +61,7 @@
     }
   </style>
   <link rel="stylesheet" href="/header.css?v=4">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css" media="print" onload="this.media='all'">
 </head>
 
 <body>
@@ -73,8 +72,8 @@
   </div>
 
   <div class="gallery">
-    <video src="candles/1.mp4" poster="candles/poster_1.webp" width="676" height="1200" autoplay muted loop playsinline preload="metadata" aria-label="Zippo Candle by Ramsol Jeong — video"></video>
-    <video src="candles/demo_1.mp4" poster="candles/poster_demo_1.webp" width="676" height="1200" autoplay muted loop playsinline preload="metadata" aria-label="Tealight Candle by Ramsol Jeong — video"></video>
+    <video data-src="candles/1.mp4" poster="candles/poster_1.webp" width="676" height="1200" muted loop playsinline preload="none" style="aspect-ratio:676/1200" aria-label="Zippo Candle by Ramsol Jeong — video"></video>
+    <video data-src="candles/demo_1.mp4" poster="candles/poster_demo_1.webp" width="676" height="1200" muted loop playsinline preload="none" style="aspect-ratio:676/1200" aria-label="Tealight Candle by Ramsol Jeong — video"></video>
     <img alt="Zippo Candle by Ramsol Jeong" width="1200" height="1600" loading="lazy" src="candles/3.webp">
     <img alt="Tealight Candle by Ramsol Jeong — seven tealights, 24.5 hours" width="522" height="679" loading="lazy" src="candles/tealight_3.webp">
   </div>

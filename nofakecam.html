@@ -30,7 +30,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css?v=5">
   <link rel="stylesheet" href="gallery.css?v=5">
-  <script src="gallery.js?v=5" defer></script>
+  <script src="gallery.js?v=6" defer></script>
   <style>
     body {
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
@@ -61,8 +61,7 @@
     }
   </style>
   <link rel="stylesheet" href="/header.css?v=4">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css" media="print" onload="this.media='all'">
 </head>
 
 <body>
@@ -78,8 +77,8 @@ Ask for the photo through NoFakeCam.
 NoFakeCam is now available on the <a href="https://apps.apple.com/kr/app/%EC%9C%84%EC%A1%B0%EB%B0%A9%EC%A7%80-%EC%B9%B4%EB%A9%94%EB%9D%BC-nofakecam/id6840840421" target="_blank" rel="noopener">App Store</a>.</div>
 
   <div class="gallery">
-    <video src="nofakecam/1.mp4" poster="nofakecam/poster_1.webp" width="676" height="1200" autoplay muted loop playsinline preload="metadata" data-sound aria-label="NoFakeCam by Ramsol Jeong — demo video with captions"></video>
-    <video src="nofakecam/demo_1.mp4" poster="nofakecam/poster_demo_1.webp" width="676" height="1200" autoplay muted loop playsinline preload="metadata" data-sound aria-label="NoFakeCam by Ramsol Jeong — video"></video>
+    <video data-src="nofakecam/1.mp4" poster="nofakecam/poster_1.webp" width="676" height="1200" muted loop playsinline preload="none" style="aspect-ratio:676/1200" data-sound aria-label="NoFakeCam by Ramsol Jeong — demo video with captions"></video>
+    <video data-src="nofakecam/demo_1.mp4" poster="nofakecam/poster_demo_1.webp" width="676" height="1200" muted loop playsinline preload="none" style="aspect-ratio:676/1200" data-sound aria-label="NoFakeCam by Ramsol Jeong — video"></video>
   </div>
   <!-- PROJECT-NAV:START --><nav class="project-nav" aria-label="More projects"><a class="pn-prev" href="click_to_fart" rel="prev">← Click to Fart</a><a class="pn-next" href="choo_choo_train_whistle" rel="next">Choo Choo Train Whistle →</a></nav><!-- PROJECT-NAV:END -->
   <footer style="margin: 50px;">
