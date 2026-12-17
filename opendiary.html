@@ -31,8 +31,8 @@
     max-width: 600px; 
     margin: auto; 
     font-family: 'Arial', sans-serif; 
-    padding: 1rem; 
-    line-height: 1.6;
+    padding: 0.75rem; 
+    line-height: 1.5;
     background-color: #f9f9f9; 
   }
   
@@ -40,21 +40,21 @@
   h3 { 
     text-align: center; 
     color: #333; 
-    margin-top: 2rem; 
-    margin-bottom: 0.5rem; 
-    font-size: 1.5em; 
+    margin-top: 2.6rem;   /* clear of the fixed ← Back */
+    margin-bottom: 0.4rem; 
+    font-size: 1.4em; 
   }
   
   .desc { 
     text-align: center; 
     color: #444; 
-    margin-bottom: 2rem; 
+    margin-bottom: 1.2rem; 
     font-size: 1rem;
     word-break: keep-all;
   }
   .desc-en {
     display: block;
-    margin-top: 10px;
+    margin-top: 6px;
     font-size: 0.85rem;
     color: #777;
     line-height: 1.4;
@@ -63,7 +63,7 @@
   .input-container {
     position: relative;
     width: 100%;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
   }
 
   textarea {
@@ -108,8 +108,8 @@
     overflow-wrap: anywhere;
     border: 1px solid #ddd;
     border-radius: 6px;
-    padding: 1rem;
-    margin-top: 1.2rem;
+    padding: 0.7rem 0.85rem;
+    margin-top: 0.6rem;
     position: relative;
     background-color: #ffffff;
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
@@ -132,10 +132,10 @@
     overflow-wrap: anywhere;
     border: 1px solid #eee;
     border-radius: 6px;
-    padding: 0.8rem;
-    margin-top: 0.6rem;
-    background-color: #ffffff;
-    margin-left: 1rem;
+    padding: 0.45rem 0.7rem;
+    margin-top: 0.4rem;
+    background-color: #fafafa;
+    margin-left: 0.8rem;
     position: relative;
   }
 
@@ -144,8 +144,20 @@
     display: block;      
     text-align: right;   
     font-size: 0.75rem;
-    margin-top: 8px;
+    margin-top: 4px;
   }
+
+  /* date + "Reply" on one line; the reply box opens only when asked */
+  .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .meta small { margin: 0; }
+  .reply-toggle {
+    background: none; border: none; padding: 2px 0; cursor: pointer;
+    color: #007bff; font: 0.8rem Arial, sans-serif;
+  }
+  .reply-toggle:hover { text-decoration: underline; }
+  .reply-box { margin: 6px 0 0; }
+  .reply-box[hidden] { display: none; }
+  .reply-box textarea { margin: 0; }
 
   /* "← Back" — identical on every page */
   .back-link {
@@ -266,8 +278,11 @@
           
           postDiv.innerHTML = `
             <p style="margin:0; padding-right:25px; white-space: pre-wrap;">${escapeHtml(post.content)}</p>
-            <small>${formatDate(timeObj)}</small>
-            <div class="input-container" style="margin-top:10px;">
+            <div class="meta">
+              <button class="reply-toggle" type="button" aria-expanded="false">💬 Reply</button>
+              <small>${formatDate(timeObj)}</small>
+            </div>
+            <div class="input-container reply-box" hidden>
               <textarea class="reply-input" rows="1" maxlength="500" placeholder="Reply..." 
                 oninput="autoResize(this); checkInput(this, this.nextElementSibling)"></textarea>
               <button class="comment-submit-btn" disabled>Reply</button>
@@ -277,7 +292,16 @@
 
           const replyInput = postDiv.querySelector('.reply-input');
           const replyBtn = postDiv.querySelector('.comment-submit-btn');
-          replyBtn.onclick = () => submitComment(doc.id, replyInput);
+          const replyBox = postDiv.querySelector('.reply-box'), toggle = postDiv.querySelector('.reply-toggle');
+          toggle.onclick = () => {
+            const open = replyBox.hidden;
+            replyBox.hidden = !open; toggle.setAttribute('aria-expanded', open);
+            if (open) replyInput.focus();
+          };
+          replyBtn.onclick = async () => {
+            await submitComment(doc.id, replyInput);
+            if (!replyInput.value) { replyBox.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
+          };
 
           postsDiv.prepend(postDiv);
           loadComments(doc.id);
