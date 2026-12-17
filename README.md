@@ -79,7 +79,9 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 
 ### 공통 페이지 요소
 
-- 프로젝트 상세 페이지 왼쪽 위의 `← Back`은 항상 **메인 화면**으로 가고, 메인에서 그 프로젝트 위치로 바로 스크롤됩니다(`gallery.js` → `/#폴더이름`, 메인의 각 프로젝트에 `id=폴더이름`).
+- **글로벌 헤더**: 메인, 프로젝트 상세 페이지, Adhocist Archive, 404에는 상단 고정 헤더(제목 + 아이콘 ✉️ 📷 📖 🎄 🛠️)가 있습니다. 마크업은 `build.js`의 `HEADER_ICONS`/`headerHTML`이 `<!-- GLOBAL-HEADER:START -->` 표시 사이에 써 넣고, 모양은 `header.css`입니다. 새 사이트 페이지에는 빈 표시(`<!-- GLOBAL-HEADER:START --><!-- GLOBAL-HEADER:END -->`)와 `/header.css`를 넣고 `node build.js`를 실행하세요.
+- **독립 프로젝트**(Guestbook, Grow your tree, RPS Machine, 외부 웹앱)에는 헤더를 넣지 않습니다.
+- 프로젝트 페이지에서 헤더 제목을 누르면 메인의 그 프로젝트 위치로 돌아갑니다(`gallery.js` → `/#폴더이름`).
 - 없는 주소는 `404.html`이 보여줍니다. 어느 깊이의 주소에서도 쓰이므로 이 파일 안의 경로는 모두 `/`로 시작해야 합니다.
 
 ### 주소 규칙 (`.html` 숨기기)

@@ -32,7 +32,7 @@
 }
 @media (max-width: 600px) {
   body { margin: 10px auto; }
-  body h1.project-h { font-size: 1.5em; margin: 64px 10px 15px !important; }   /* below the fixed ← Back */
+  body h1.project-h { font-size: 1.5em; margin: 16px 10px 15px !important; }
   body h2 { font-size: 1.5em; }
   body .description { margin: 15px 10px; }
 }

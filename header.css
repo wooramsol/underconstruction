@@ -1,0 +1,39 @@
+/* Global header — Ramsol's Repository (site pages only; independent projects such as
+   Guestbook, Grow your tree and RPS Machine don't use it). Markup is written by build.js. */
+.gh {
+  position: sticky; top: 0; z-index: 500;
+  background: #fff; border-bottom: 1px solid #000;
+  margin: 0 0 10px; text-align: left;
+}
+.gh-in {
+  max-width: 1000px; margin: 0 auto; padding: 10px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.gh-title-wrap { margin: 0; font-size: inherit; font-weight: inherit; }
+.gh-title {
+  font: bold 1.5em/1.2 Arial, sans-serif; color: #000; text-decoration: none; white-space: nowrap;
+}
+.gh-icons { display: flex; gap: 4px; }
+.gh-icons a {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 8px;
+  font-size: 22px; line-height: 1; text-decoration: none;
+  transition: background .12s, transform .05s;
+}
+.gh-icons a:hover { background: #f2f4ff; }
+.gh-icons a:active { transform: translateY(1px); }
+/* name bubble on hover (desktop) */
+.gh-icons a::after {
+  content: attr(data-tip); position: absolute; top: 44px; right: 0; white-space: nowrap;
+  font: 12px Arial, sans-serif; color: #fff; background: rgba(0, 0, 0, .8);
+  padding: 4px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .12s;
+}
+.gh-icons a:hover::after { opacity: 1; }
+/* the header sits flush with the top of the page */
+body:has(> .gh), body:has(> .wrap > .gh) { padding-top: 0 !important; margin-top: 0 !important; }
+@media (max-width: 850px) {
+  .gh-title { font-size: 1.15em; }
+  .gh-icons { gap: 0; }
+  .gh-icons a { width: 34px; height: 34px; font-size: 19px; }
+  .gh-icons a::after { display: none; }
+}

@@ -11,7 +11,7 @@
     </script>
     <meta charset="UTF-8">
     <script>/* coming back from a project page: land on that project, then tidy the address bar */
-addEventListener('load', function () { if (location.hash.length > 1) { var el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView({ block: 'start' }); history.replaceState(null, '', location.pathname + location.search); } });</script>
+addEventListener('load', function () { if (location.hash.length > 1) { var el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) { var gh = document.querySelector('.gh'); scrollTo(0, el.getBoundingClientRect().top + scrollY - (gh ? gh.offsetHeight : 0)); } history.replaceState(null, '', location.pathname + location.search); } });</script>
 <script>/* show clean URLs: /page.html → /page, /index.html → / */(function(){var p=location.pathname;if(location.protocol!=="file:"&&/\.html$/.test(p)){history.replaceState(null,"",p.replace(/(^|\/)index\.html$/,"$1").replace(/\.html$/,"")+location.search+location.hash);}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Ramsol's Repository — Ramsol Jeong (정우람솔), Inventor &amp; Product Designer</title>
@@ -138,20 +138,11 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
             .project-description { min-width: 100%; margin: 15px 0 0; flex: none; }   /* flex:none so a clamped text keeps its height in the column */
         }
     </style>
+  <link rel="stylesheet" href="/header.css?v=1">
 </head>
 <body>
 
-    <header>
-        <h1>Ramsol's Repository</h1>
-        <div class="contact-info">jeongwooramsol@gmail.com · <a href="https://www.instagram.com/wooramsol" target="_blank" rel="noopener">@wooramsol</a></div>
-    </header>
-
-    <nav class="nav-links">
-        <a href="guestbook" class="nav-link">📖 Guestbook</a>
-        <a href="tree" class="nav-link" target="_blank" rel="noopener">🎄 Grow your tree</a>
-        <a href="adhocists" class="nav-link">🛠️ Adhocist Archive</a>
-    </nav>
-    <hr class="header-line">
+    <!-- GLOBAL-HEADER:START --><header class="gh"><div class="gh-in"><h1 class="gh-title-wrap"><a class="gh-title" href="/">Ramsol's Repository</a></h1><nav class="gh-icons" aria-label="Links"><a href="mailto:jeongwooramsol@gmail.com" data-tip="Email" aria-label="Email">✉️</a><a href="https://www.instagram.com/wooramsol" data-tip="Instagram" aria-label="Instagram" target="_blank" rel="noopener">📷</a><a href="/guestbook" data-tip="Guestbook" aria-label="Guestbook">📖</a><a href="/tree" data-tip="Grow your tree" aria-label="Grow your tree" target="_blank" rel="noopener">🎄</a><a href="/adhocists" data-tip="Adhocist Archive" aria-label="Adhocist Archive">🛠️</a></nav></div></header><!-- GLOBAL-HEADER:END -->
 
     <main id="project-container" data-build="-913416580"><!-- PROJECTS:START -->
                 <section class="project-item pair" id="choo_choo_train_whistle">
@@ -673,7 +664,8 @@ Available on the Chrome Web Store:</div>
       if (wide.matches) { room = imgH; min = 1; }
       else {
         var cs = getComputedStyle(item), dm = getComputedStyle(d);
-        room = screenH - imgH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+        var gh = document.querySelector('.gh');   // the sticky header takes part of the screen
+        room = screenH - (gh ? gh.offsetHeight : 0) - imgH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
              - (parseFloat(cs.rowGap) || 0) - parseFloat(dm.marginTop) - parseFloat(dm.marginBottom);
         min = 3;
       }

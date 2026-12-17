@@ -69,11 +69,9 @@
   else desktop.addListener(layoutAll);
 })();
 
-// "← Back" always goes to the main page, scrolled to this project's spot in the list
-// (prev/next links would make a plain history-back land on another project instead).
+// Header title on a project page goes back to the main page, scrolled to this project's spot
 (function () {
   var slug = decodeURIComponent(location.pathname.replace(/^\/|\.html$/g, ''));
-  document.querySelectorAll('a.back-link').forEach(function (a) {
-    if (slug) a.setAttribute('href', '/#' + encodeURIComponent(slug));
-  });
+  var t = document.querySelector('.gh-title');
+  if (t && slug) t.setAttribute('href', '/#' + encodeURIComponent(slug));
 })();
