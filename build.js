@@ -46,10 +46,10 @@ console.log('project pages: prev/next links updated on', navCount, 'pages');
 // Global header (site pages only — independent projects like guestbook / tree / rps_machine are left alone).
 // Edit the markup here, then run `node build.js`; every page between the GLOBAL-HEADER markers is updated.
 const HEADER_ICONS = [
-  ['/icons/instagram.webp', 'Instagram', 'https://www.instagram.com/wooramsol', true],   // official Instagram glyph (unaltered, resized)
   ['📖', 'Guestbook', '/guestbook', false],
   ['🎄', 'Grow your tree', '/tree', true],
   ['🛠️', 'Adhocist Archive', '/adhocists', false],
+  ['/icons/instagram.webp', 'Instagram', 'https://www.instagram.com/wooramsol', true],   // official Instagram glyph (unaltered, resized)
 ];
 const headerHTML = (titleTag) => `<!-- GLOBAL-HEADER:START --><header class="gh"><div class="gh-in">` +
   `<${titleTag} class="gh-title-wrap"><a class="gh-title" href="/">Ramsol's Repository</a></${titleTag}>` +
