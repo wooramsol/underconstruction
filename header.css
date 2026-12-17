@@ -38,3 +38,14 @@ body:has(> .gh), body:has(> .wrap > .gh) { padding-top: 0 !important; margin-top
   .gh-icons a { width: 34px; height: 34px; font-size: 19px; }
   .gh-icons a::after { display: none; }
 }
+/* Instagram icon hops now and then to invite a click; stops on hover and for reduced-motion users */
+@keyframes gh-hop {
+  0%, 76%, 100% { transform: translateY(0) scale(1); }
+  80% { transform: translateY(0) scale(1.08, .92); }
+  86% { transform: translateY(-7px) scale(.96, 1.04); }
+  92% { transform: translateY(0) scale(1.05, .95); }
+  96% { transform: translateY(-2px) scale(1); }
+}
+.gh-icons a[aria-label="Instagram"] img { animation: gh-hop 2.6s ease-in-out 1s infinite; transform-origin: 50% 100%; }
+.gh-icons a[aria-label="Instagram"]:hover img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gh-icons a[aria-label="Instagram"] img { animation: none; } }
