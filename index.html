@@ -50,7 +50,7 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
     <style>
         :root { --border-color: #000; --line-weight: 1px; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { font-family: Arial, sans-serif; max-width: 1500px; margin: 0 auto; padding: 20px; text-align: center; background-color: #fff; overflow-x: hidden; }
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; text-align: center; background-color: #fff; overflow-x: hidden; }
         
         h1 { font-size: 2.2em; margin: 0 0 10px 0; display: inline-block; }
         /* project names as headings for search engines & screen readers, visually hidden */
@@ -107,6 +107,8 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
             overflow-wrap: break-word; 
         }
         
+        /* Desktop: text beside the images never gets taller than the images — cut with "…" (see clampDescriptions) */
+        .project-description.clamped { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
         hr { border: 0; border-top: var(--line-weight) solid var(--border-color); margin: 0; width: 100%; }
         .header-line { margin-top: 0; margin-bottom: 0; }
         .tooltip { position: fixed; display: none; background: rgba(0, 0, 0, 0.85); color: #fff; padding: 8px 15px; border-radius: 4px; pointer-events: none; z-index: 9999; font-size: 0.9em; }
@@ -681,6 +683,33 @@ Available on the Chrome Web Store: <a href="https://chromewebstore.google.com/de
     <div class="tooltip" id="tooltip"></div>
 
     <script>
+/* Keep each description no taller than its images on desktop: show as many whole lines as fit, end with "…" */
+(function () {
+  var wide = matchMedia('(min-width: 851px)');
+  function clampAll() {
+    document.querySelectorAll('.project-item').forEach(function (item) {
+      var d = item.querySelector('.project-description'), imgs = item.querySelector('.project-images');
+      if (!d || !imgs) return;
+      d.classList.remove('clamped'); d.style.webkitLineClamp = '';
+      if (!wide.matches) return;
+      var lh = parseFloat(getComputedStyle(d).lineHeight) || 25.6;
+      var room = imgs.getBoundingClientRect().height;
+      if (room > 0 && d.scrollHeight > room + 1) {
+        d.classList.add('clamped');
+        d.style.webkitLineClamp = String(Math.max(1, Math.floor(room / lh)));
+      }
+    });
+  }
+  var t; function later() { clearTimeout(t); t = setTimeout(clampAll, 120); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clampAll); else clampAll();
+  addEventListener('load', function () { clampAll(); setTimeout(clampAll, 1500); });   // late video posters
+  addEventListener('resize', later);
+  // images / video posters may change size as they load
+  document.addEventListener('load', function (e) { if (e.target.closest && e.target.closest('.project-images')) later(); }, true);
+  document.addEventListener('loadedmetadata', function (e) { if (e.target.closest && e.target.closest('.project-images')) later(); }, true);
+})();
+</script>
+<script>
         const projectData = [
             { folder: 'choo_choo_train_whistle', title: 'Choo Choo Train Whistle', images: ['main.mp4', '2.webp'], poster: 'poster.webp', mediaSize: [338, 600], main: 0, desc: `For my train-loving nephew, INWOO, with love.\n\n<a href="https://makerworld.com/en/@wooramsol/upload" target="_blank" rel="noopener">Download</a>` },
             { folder: 'candles', title: 'Candles', pair: true, images: ['main.mp4', 'demo.mp4'], poster: 'poster.webp', mediaSize: [338, 600], media: { 'demo.mp4': { poster: 'poster_demo.webp' } }, main: 0, desc: `Variations on the candle, made from what's at hand.\n\n<a href="https://makerworld.com/@wooramsol/upload" target="_blank" rel="noopener">Download</a>` },
