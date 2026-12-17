@@ -45,8 +45,7 @@ console.log('project pages: prev/next links updated on', navCount, 'pages');
 // Global header (site pages only — independent projects like guestbook / tree / rps_machine are left alone).
 // Edit the markup here, then run `node build.js`; every page between the GLOBAL-HEADER markers is updated.
 const HEADER_ICONS = [
-  ['✉️', 'Email', 'mailto:jeongwooramsol@gmail.com', false],
-  ['📷', 'Instagram', 'https://www.instagram.com/wooramsol', true],
+  ['/icons/instagram.webp', 'Instagram', 'https://www.instagram.com/wooramsol', true],   // official Instagram glyph (unaltered, resized)
   ['📖', 'Guestbook', '/guestbook', false],
   ['🎄', 'Grow your tree', '/tree', true],
   ['🛠️', 'Adhocist Archive', '/adhocists', false],
@@ -54,7 +53,7 @@ const HEADER_ICONS = [
 const headerHTML = (titleTag) => `<!-- GLOBAL-HEADER:START --><header class="gh"><div class="gh-in">` +
   `<${titleTag} class="gh-title-wrap"><a class="gh-title" href="/">Ramsol's Repository</a></${titleTag}>` +
   `<nav class="gh-icons" aria-label="Links">` +
-  HEADER_ICONS.map(([e, t, href, blank]) => `<a href="${href}" data-tip="${t}" aria-label="${t}"${blank ? ' target="_blank" rel="noopener"' : ''}>${e}</a>`).join('') +
+  HEADER_ICONS.map(([e, t, href, blank]) => `<a href="${href}" data-tip="${t}" aria-label="${t}"${blank ? ' target="_blank" rel="noopener"' : ''}>${e.startsWith('/') ? `<img src="${e}" width="22" height="22" alt="">` : e}</a>`).join('') +
   `</nav></div></header><!-- GLOBAL-HEADER:END -->`;
 const sitePages = fs.readdirSync(__dirname).filter(f => f.endsWith('.html')).filter(f => {
   const s = fs.readFileSync(`${__dirname}/${f}`, 'utf8');

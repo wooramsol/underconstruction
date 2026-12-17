@@ -21,6 +21,7 @@
   transition: background .12s, transform .05s;
 }
 .gh-icons a:hover { background: #f2f4ff; }
+.gh-icons img { width: 1em; height: 1em; display: block; }   /* image icons match the emoji size */
 .gh-icons a:active { transform: translateY(1px); }
 /* name bubble on hover (desktop) */
 .gh-icons a::after {
