@@ -11,6 +11,7 @@ const code = [
   pick(/const THUMBS = \{[\s\S]*?\n        \};/, 'THUMBS'),
   pick(/function imgSrc[\s\S]*?\n        }\n/, 'imgSrc'),
   pick(/function imgSizeAttrs[\s\S]*?\n        }\n/, 'imgSizeAttrs'),
+  pick(/function hintFor[\s\S]*?\n        }\n/, 'hintFor'),
   pick(/function mediaTag[\s\S]*?\n        }\n/, 'mediaTag'),
   pick(/function projectsHTML[\s\S]*?\n        }\n/, 'projectsHTML'),
   pick(/function dataHash[\s\S]*?\n        }\n/, 'dataHash'),
