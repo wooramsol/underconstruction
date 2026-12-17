@@ -123,7 +123,7 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
                 flex-direction: column; 
                 flex-wrap: wrap; 
                 text-align: center; 
-                padding: 30px 0; 
+                padding: 30px 0 26px;   /* text bottom → line = 30px, same as line → images (26 + half of the 1.6 line-height) */
                 gap: 10px; 
             }
             .project-images { width: 100%; gap: 0; }
@@ -133,7 +133,7 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
             /* pair: two tall media side by side on phones too (e.g. Candles) */
             .project-item.pair .project-images { gap: 6px; flex-wrap: nowrap; }
             .project-item.pair .project-images a { display: block; flex: var(--ar, 1) 1 0; }   /* width ∝ aspect ratio → equal heights */
-            .project-description { min-width: 100%; margin: 15px 0; }
+            .project-description { min-width: 100%; margin: 15px 0 0; }
         }
     </style>
 </head>
