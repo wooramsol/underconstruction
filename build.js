@@ -22,11 +22,11 @@ fs.writeFileSync(file, html);
 console.log('index.html: pre-rendered', (out.match(/class="project-item[" ]/g) || []).length, 'projects, hash', hash);
 
 // Prev / Next links on project detail pages, in the same order as the main page.
-// Only projects with their own page (no external `link`). Independent app pages
-// that don't use the shared gallery (e.g. rps_machine) are linked to but left untouched.
+// Only projects with their own page (no external `link`, not a web app).
 const projectData = new Function(pick(/const projectData = \[[\s\S]*?\n        \];/, 'projectData') + '\nreturn projectData;')();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const seq = projectData.filter(p => !p.link && fs.existsSync(`${__dirname}/${p.folder}.html`));
+// web apps (app: true) open in a new tab from the main page, so they're left out of prev/next
+const seq = projectData.filter(p => !p.link && !p.app && fs.existsSync(`${__dirname}/${p.folder}.html`));
 let navCount = 0;
 seq.forEach((p, k) => {
   const f = `${__dirname}/${p.folder}.html`;
