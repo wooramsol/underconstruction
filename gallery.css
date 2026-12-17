@@ -25,6 +25,9 @@
   min-width: 0;
 }
 
+/* text lines up with the gallery and header (10px inset) */
+body .description { margin: 20px 10px; }
+
 /* Project pages now declare a real mobile viewport, so undo the old
    "zoomed-out desktop" sizing from styles.css (description at 2em). */
 @media (max-width: 1024px) {
