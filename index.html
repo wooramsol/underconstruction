@@ -130,7 +130,7 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
                 gap: 10px; 
             }
             .project-images { width: 100%; gap: 0; }
-            .project-images a { flex: 1 1 100%; }
+            .project-images a { flex: 1 1 100%; aspect-ratio: var(--ar); overflow: hidden; background: #f0f0f0; }   /* box is fixed before the media loads, so nothing below moves (Safari has no scroll anchoring) */
             .project-images img, .project-images video { width: 100%; height: auto; max-width: 100%; max-height: none; }
             .project-images a:not(.main) { display: none; } 
             /* pair: two tall media side by side on phones too (e.g. Candles) */
@@ -206,7 +206,7 @@ NoFakeCam is now available on the <a href="https://apps.apple.com/kr/app/%EC%9C%
                 <section class="project-item" id="let_there_be_light">
                     <div class="project-images">
                         
-                            <a href="https://www.youtube.com/shorts/7NMi1px5aP8" target="_blank" rel="noopener" class="main">
+                            <a href="https://www.youtube.com/shorts/7NMi1px5aP8" target="_blank" rel="noopener" class="main" style="--ar:0.8000">
                                 <video data-src="let_there_be_light/main.mp4" poster="let_there_be_light/poster.webp" width="480" height="600" style="--tw:240.0px;--tr:480/600" data-hint="Watch on YouTube ↗" aria-label="Let there be light by Ramsol Jeong — demo video" class="mousehover lazy-video" muted loop playsinline preload="none"></video>
                             </a>
                         
@@ -223,11 +223,11 @@ I first tried training a model on the bulb, but clear glass is really hard to tr
                 <section class="project-item" id="ad_hoc_lamp">
                     <div class="project-images">
                         
-                            <a href="ad_hoc_lamp" class="main">
+                            <a href="ad_hoc_lamp" class="main" style="--ar:0.7500">
                                 <img src="ad_hoc_lamp/t_1.webp" width="450" height="600" style="--tw:225.0px;--tr:450/600" alt="Ad Hoc Lamp by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="ad_hoc_lamp" class="">
+                            <a href="ad_hoc_lamp" class="" style="--ar:0.7500">
                                 <img src="ad_hoc_lamp/t_2.webp" width="450" height="600" style="--tw:225.0px;--tr:450/600" alt="Ad Hoc Lamp by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -240,7 +240,7 @@ Now with improved durability and usability.</div>
                 <section class="project-item" id="makemecubemaster">
                     <div class="project-images">
                         
-                            <a href="https://wooramsol.github.io/makemecubemaster/" target="_blank" rel="noopener" class="main">
+                            <a href="https://wooramsol.github.io/makemecubemaster/" target="_blank" rel="noopener" class="main" style="--ar:0.5633">
                                 <video data-src="makemecubemaster/main.mp4" poster="makemecubemaster/poster.webp" width="338" height="600" style="--tw:169.0px;--tr:338/600" data-hint="Open app ↗" aria-label="Make Me Cube Master by Ramsol Jeong — demo video" class="mousehover lazy-video" muted loop playsinline preload="none"></video>
                             </a>
                         
@@ -260,7 +260,7 @@ I built a tool that lets you follow the shortest solution, step by step.
                 <section class="project-item" id="blinktype">
                     <div class="project-images">
                         
-                            <a href="https://wooramsol.github.io/blinktype/" target="_blank" rel="noopener" class="main">
+                            <a href="https://wooramsol.github.io/blinktype/" target="_blank" rel="noopener" class="main" style="--ar:0.8300">
                                 <video data-src="blinktype/main.mp4" poster="blinktype/poster.webp" width="498" height="600" style="--tw:249.0px;--tr:498/600" data-hint="Open app ↗" aria-label="BlinkType by Ramsol Jeong — demo video" class="mousehover lazy-video" muted loop playsinline preload="none"></video>
                             </a>
                         
@@ -279,7 +279,7 @@ How it works:
                 <section class="project-item" id="rps_machine">
                     <div class="project-images">
                         
-                            <a href="rps_machine" target="_blank" rel="noopener" class="main">
+                            <a href="rps_machine" target="_blank" rel="noopener" class="main" style="--ar:0.5633">
                                 <video data-src="rps_machine/main.mp4" poster="rps_machine/poster.webp" width="338" height="600" style="--tw:169.0px;--tr:338/600" data-hint="Open app ↗" aria-label="Rock Paper Scissors Machine by Ramsol Jeong — demo video" class="mousehover lazy-video" muted loop playsinline preload="none"></video>
                             </a>
                         
@@ -293,11 +293,11 @@ It reads your move faster than you can blink.</div>
                 <section class="project-item" id="easy_cap">
                     <div class="project-images">
                         
-                            <a href="easy_cap" class="">
+                            <a href="easy_cap" class="" style="--ar:1.6483">
                                 <img src="easy_cap/t_1.webp" width="989" height="600" style="--tw:494.5px;--tr:989/600" alt="Easy Cap by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="easy_cap" class="main">
+                            <a href="easy_cap" class="main" style="--ar:1.0000">
                                 <img src="easy_cap/t_2.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Easy Cap by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -312,11 +312,11 @@ International Patent (PCT) Application No. US 20170183130</div>
                 <section class="project-item" id="butane_canister_recycling_tool">
                     <div class="project-images">
                         
-                            <a href="butane_canister_recycling_tool" class="">
+                            <a href="butane_canister_recycling_tool" class="" style="--ar:1.4167">
                                 <img src="butane_canister_recycling_tool/t_1.webp" width="850" height="600" style="--tw:425.0px;--tr:850/600" alt="Butane Canister Recycling Tool by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="butane_canister_recycling_tool" class="main">
+                            <a href="butane_canister_recycling_tool" class="main" style="--ar:1.3333">
                                 <img src="butane_canister_recycling_tool/t_2.webp" width="800" height="600" style="--tw:400.0px;--tr:800/600" alt="Butane Canister Recycling Tool by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -332,11 +332,11 @@ Inexpensive to manufacture and easy to use, the clip punctures the can when stru
                 <section class="project-item" id="ad_hoc_products">
                     <div class="project-images">
                         
-                            <a href="ad_hoc_products" class="">
+                            <a href="ad_hoc_products" class="" style="--ar:2.0550">
                                 <img src="ad_hoc_products/t_1.webp" width="1233" height="600" style="--tw:616.5px;--tr:1233/600" alt="Ad Hoc Products by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="ad_hoc_products" class="main">
+                            <a href="ad_hoc_products" class="main" style="--ar:0.7500">
                                 <img src="ad_hoc_products/t_2.webp" width="450" height="600" style="--tw:225.0px;--tr:450/600" alt="Ad Hoc Products by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -351,11 +351,11 @@ These 3D-printed components made from 100% recycled filaments are showing how th
                 <section class="project-item" id="moment_clock">
                     <div class="project-images">
                         
-                            <a href="moment_clock" class="main">
+                            <a href="moment_clock" class="main" style="--ar:1.4150">
                                 <img src="moment_clock/t_1.webp" width="849" height="600" style="--tw:424.5px;--tr:849/600" alt="Moment Clock by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="moment_clock" class="">
+                            <a href="moment_clock" class="" style="--ar:1.4983">
                                 <img src="moment_clock/t_3.webp" width="899" height="600" style="--tw:449.5px;--tr:899/600" alt="Moment Clock by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -370,15 +370,15 @@ Exhibited at MAISON & OBJET 2017, Paris, France.</div>
                 <section class="project-item" id="time_to_leave_stool">
                     <div class="project-images">
                         
-                            <a href="time_to_leave_stool" class="main">
+                            <a href="time_to_leave_stool" class="main" style="--ar:1.0000">
                                 <img src="time_to_leave_stool/t_1.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Time To Leave Stool by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="time_to_leave_stool" class="">
+                            <a href="time_to_leave_stool" class="" style="--ar:1.0000">
                                 <img src="time_to_leave_stool/t_2.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Time To Leave Stool by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="time_to_leave_stool" class="">
+                            <a href="time_to_leave_stool" class="" style="--ar:1.0000">
                                 <img src="time_to_leave_stool/t_4.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Time To Leave Stool by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -392,11 +392,11 @@ This chair gently encourages your friend to get up and leave.</div>
                 <section class="project-item" id="plate_rack">
                     <div class="project-images">
                         
-                            <a href="plate_rack" class="main">
+                            <a href="plate_rack" class="main" style="--ar:1.0000">
                                 <img src="plate_rack/t_1.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Plate Rack Plate by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="plate_rack" class="">
+                            <a href="plate_rack" class="" style="--ar:1.0000">
                                 <img src="plate_rack/t_2.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Plate Rack Plate by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -409,7 +409,7 @@ In this set, one out of four plates has holes, allowing them to be stacked.</div
                 <section class="project-item" id="string_gun">
                     <div class="project-images">
                         
-                            <a href="string_gun" class="main">
+                            <a href="string_gun" class="main" style="--ar:1.7783">
                                 <img src="string_gun/t_1.webp" width="1067" height="600" style="--tw:533.5px;--tr:1067/600" alt="String Gun by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -421,11 +421,11 @@ In this set, one out of four plates has holes, allowing them to be stacked.</div
                 <section class="project-item" id="less_stapler">
                     <div class="project-images">
                         
-                            <a href="less_stapler" class="">
+                            <a href="less_stapler" class="" style="--ar:1.5617">
                                 <img src="less_stapler/t_1.webp" width="937" height="600" style="--tw:468.5px;--tr:937/600" alt="Less Stapler by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="less_stapler" class="main">
+                            <a href="less_stapler" class="main" style="--ar:1.4083">
                                 <img src="less_stapler/t_2.webp" width="845" height="600" style="--tw:422.5px;--tr:845/600" alt="Less Stapler by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -437,11 +437,11 @@ In this set, one out of four plates has holes, allowing them to be stacked.</div
                 <section class="project-item" id="a2_lamp">
                     <div class="project-images">
                         
-                            <a href="a2_lamp" class="">
+                            <a href="a2_lamp" class="" style="--ar:1.2667">
                                 <img src="a2_lamp/t_1.webp" width="760" height="600" style="--tw:380.0px;--tr:760/600" alt="A2 Lamp by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="a2_lamp" class="main">
+                            <a href="a2_lamp" class="main" style="--ar:1.3333">
                                 <img src="a2_lamp/t_2.webp" width="800" height="600" style="--tw:400.0px;--tr:800/600" alt="A2 Lamp by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -457,11 +457,11 @@ Exhibited at Seoul Design Festival 2021, Seoul, Korea.</div>
                 <section class="project-item" id="a4_station">
                     <div class="project-images">
                         
-                            <a href="a4_station" class="">
+                            <a href="a4_station" class="" style="--ar:1.5017">
                                 <img src="a4_station/t_1.webp" width="901" height="600" style="--tw:450.5px;--tr:901/600" alt="A4 Station by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="a4_station" class="main">
+                            <a href="a4_station" class="main" style="--ar:1.0000">
                                 <img src="a4_station/t_2.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="A4 Station by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -478,11 +478,11 @@ Design patent number: 30-2015-0049955</div>
                 <section class="project-item" id="side_table">
                     <div class="project-images">
                         
-                            <a href="side_table" class="">
+                            <a href="side_table" class="" style="--ar:1.3067">
                                 <img src="side_table/t_1.webp" width="784" height="600" style="--tw:392.0px;--tr:784/600" alt="Bed Side Table by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="side_table" class="main">
+                            <a href="side_table" class="main" style="--ar:1.5000">
                                 <img src="side_table/t_2.webp" width="900" height="600" style="--tw:450.0px;--tr:900/600" alt="Bed Side Table by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -495,11 +495,11 @@ It can hold up to 2 kg and is made by bending 2mm stainless steel, then covered 
                 <section class="project-item" id="antibody_incubator">
                     <div class="project-images">
                         
-                            <a href="antibody_incubator" class="">
+                            <a href="antibody_incubator" class="" style="--ar:1.4317">
                                 <img src="antibody_incubator/t_1.webp" width="859" height="600" style="--tw:429.5px;--tr:859/600" alt="Antibody Incubator by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="antibody_incubator" class="main">
+                            <a href="antibody_incubator" class="main" style="--ar:1.4317">
                                 <img src="antibody_incubator/t_2.webp" width="859" height="600" style="--tw:429.5px;--tr:859/600" alt="Antibody Incubator by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -515,11 +515,11 @@ Exhibited at Gwangju Design Biennale 2017, Gwangju, Korea.</div>
                 <section class="project-item" id="upcycled_speaker">
                     <div class="project-images">
                         
-                            <a href="upcycled_speaker" class="">
+                            <a href="upcycled_speaker" class="" style="--ar:1.5000">
                                 <img src="upcycled_speaker/t_1.webp" width="900" height="600" style="--tw:450.0px;--tr:900/600" alt="Upcycled Speaker by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="upcycled_speaker" class="main">
+                            <a href="upcycled_speaker" class="main" style="--ar:1.5000">
                                 <img src="upcycled_speaker/t_2.webp" width="900" height="600" style="--tw:450.0px;--tr:900/600" alt="Upcycled Speaker by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -531,11 +531,11 @@ Exhibited at Gwangju Design Biennale 2017, Gwangju, Korea.</div>
                 <section class="project-item" id="breathfrom">
                     <div class="project-images">
                         
-                            <a href="breathfrom" class="">
+                            <a href="breathfrom" class="" style="--ar:1.5000">
                                 <img src="breathfrom/t_1.webp" width="900" height="600" style="--tw:450.0px;--tr:900/600" alt="Breathfrom by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="breathfrom" class="main">
+                            <a href="breathfrom" class="main" style="--ar:1.5000">
                                 <img src="breathfrom/t_2.webp" width="900" height="600" style="--tw:450.0px;--tr:900/600" alt="Breathfrom by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -553,11 +553,11 @@ Crowdfunding attempt on Kickstarter was unsuccessful.</div>
                 <section class="project-item" id="lil_dial">
                     <div class="project-images">
                         
-                            <a href="lil_dial" class="">
+                            <a href="lil_dial" class="" style="--ar:1.3333">
                                 <img src="lil_dial/t_1.webp" width="800" height="600" style="--tw:400.0px;--tr:800/600" alt="Lil Dial by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="lil_dial" class="main">
+                            <a href="lil_dial" class="main" style="--ar:1.1883">
                                 <img src="lil_dial/t_2.webp" width="713" height="600" style="--tw:356.5px;--tr:713/600" alt="Lil Dial by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -570,11 +570,11 @@ Users can perform custom actions such as moving timelines or adjusting sensitivi
                 <section class="project-item" id="drone_capture_sight">
                     <div class="project-images">
                         
-                            <a href="drone_capture_sight" class="">
+                            <a href="drone_capture_sight" class="" style="--ar:1.9600">
                                 <img src="drone_capture_sight/t_1.webp" width="1176" height="600" style="--tw:588.0px;--tr:1176/600" alt="Drone Capture Sight by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="drone_capture_sight" class="main">
+                            <a href="drone_capture_sight" class="main" style="--ar:1.3333">
                                 <img src="drone_capture_sight/t_2.webp" width="800" height="600" style="--tw:400.0px;--tr:800/600" alt="Drone Capture Sight by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -587,11 +587,11 @@ Mounted on the rail of rifles, it allows users to take quick action while aiming
                 <section class="project-item" id="shower_legs">
                     <div class="project-images">
                         
-                            <a href="shower_legs" class="">
+                            <a href="shower_legs" class="" style="--ar:1.5000">
                                 <img src="shower_legs/t_1.webp" width="900" height="600" style="--tw:450.0px;--tr:900/600" alt="Shower Legs by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="shower_legs" class="main">
+                            <a href="shower_legs" class="main" style="--ar:1.5000">
                                 <img src="shower_legs/t_2.webp" width="900" height="600" style="--tw:450.0px;--tr:900/600" alt="Shower Legs by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -604,11 +604,11 @@ It is made of silicone to fit various sizes.</div>
                 <section class="project-item" id="cup_radio">
                     <div class="project-images">
                         
-                            <a href="cup_radio" class="">
+                            <a href="cup_radio" class="" style="--ar:1.5283">
                                 <img src="cup_radio/t_1.webp" width="917" height="600" style="--tw:458.5px;--tr:917/600" alt="Cup Radio by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="cup_radio" class="main">
+                            <a href="cup_radio" class="main" style="--ar:1.3333">
                                 <img src="cup_radio/t_2.webp" width="800" height="600" style="--tw:400.0px;--tr:800/600" alt="Cup Radio by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -621,11 +621,11 @@ Touching the antenna lets you change the receiving frequency.</div>
                 <section class="project-item" id="ear_holder">
                     <div class="project-images">
                         
-                            <a href="ear_holder" class="">
+                            <a href="ear_holder" class="" style="--ar:1.4250">
                                 <img src="ear_holder/t_1.webp" width="855" height="600" style="--tw:427.5px;--tr:855/600" alt="Ear Holder by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="ear_holder" class="main">
+                            <a href="ear_holder" class="main" style="--ar:1.1450">
                                 <img src="ear_holder/t_2.webp" width="687" height="600" style="--tw:343.5px;--tr:687/600" alt="Ear Holder by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -638,11 +638,11 @@ It can hold a standard-sized pencil.</div>
                 <section class="project-item" id="pencil_sharpener+holder">
                     <div class="project-images">
                         
-                            <a href="pencil_sharpener+holder" class="">
+                            <a href="pencil_sharpener+holder" class="" style="--ar:1.0000">
                                 <img src="pencil_sharpener+holder/t_1.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Pencil Sharpener + Holder by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
-                            <a href="pencil_sharpener+holder" class="main">
+                            <a href="pencil_sharpener+holder" class="main" style="--ar:1.0000">
                                 <img src="pencil_sharpener+holder/t_2.webp" width="600" height="600" style="--tw:300.0px;--tr:600/600" alt="Pencil Sharpener + Holder by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -654,7 +654,7 @@ It can hold a standard-sized pencil.</div>
                 <section class="project-item" id="click_to_fart">
                     <div class="project-images">
                         
-                            <a href="click_to_fart" class="main">
+                            <a href="click_to_fart" class="main" style="--ar:2.3217">
                                 <img src="click_to_fart/t_1.webp" width="1393" height="600" style="--tw:696.5px;--tr:1393/600" alt="Click to Fart by Ramsol Jeong" data-hint="View project →" class="mousehover" loading="lazy">
                             </a>
                         
@@ -839,7 +839,7 @@ Available on the Chrome Web Store:</div>
                 <section class="project-item${p.pair ? ' pair' : ''}" id="${p.folder}">
                     <div class="project-images">
                         ${p.images.map((img, idx) => `
-                            <a href="${p.link || `${p.folder}`}"${p.link || p.app ? ' target="_blank" rel="noopener"' : ''} class="${idx === p.main ? 'main' : ''}"${p.pair ? ` style="--ar:${aspect(p, img).toFixed(4)}"` : ''}>
+                            <a href="${p.link || `${p.folder}`}"${p.link || p.app ? ' target="_blank" rel="noopener"' : ''} class="${idx === p.main ? 'main' : ''}" style="--ar:${aspect(p, img).toFixed(4)}">
                                 ${mediaTag(p, img, pIdx)}
                             </a>
                         `).join('')}
