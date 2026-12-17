@@ -28,19 +28,18 @@
 <title>Guestbook — Ramsol's Repository</title>
 <style>
   body { 
-    max-width: 600px; 
-    margin: auto; 
+    margin: 0; 
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; 
-    padding: 0.75rem; 
     line-height: 1.5;
     background-color: #f9f9f9; 
   }
   
   /* 타이틀 수정: h2 -> h3, 중앙 정렬 */
+  .gb { max-width: 600px; margin: 0 auto; padding: 0 0.75rem 0.75rem; }
   h3 { 
     text-align: center; 
     color: #333; 
-    margin-top: 2.6rem;   /* clear of the fixed ← Back */
+    margin-top: 24px;
     margin-bottom: 1rem; 
     font-size: 2em;              /* same title size as the other pages */
   }
@@ -168,17 +167,8 @@
   .load-more:disabled { color: #aaa; cursor: default; }
   .load-more[hidden] { display: none; }
 
-  /* "← Back" — identical on every page */
-  .back-link {
-      position: fixed; top: 10px; left: 10px; z-index: 1000;
-      padding: 5px 10px; font: 14.4px/1.6 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      background: rgba(255, 255, 255, 0.8); color: blue; text-decoration: none;
-      border: 1px solid #ddd; border-radius: 4px;
-      transition: background .12s, border-color .12s, transform .05s;
-  }
-  .back-link:hover { background: #fff; border-color: #bbb; }
-  .back-link:active { background: #eef1ff; transform: translateY(1px); }
 </style>
+  <link rel="stylesheet" href="/header.css?v=2">
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
@@ -187,7 +177,9 @@
 </head>
 <body>
 
-<a href="/" class="back-link">← Back</a>
+<!-- GLOBAL-HEADER:START --><header class="gh"><div class="gh-in"><div class="gh-title-wrap"><a class="gh-title" href="/">Ramsol's Repository</a></div><nav class="gh-icons" aria-label="Links"><a href="/guestbook" data-tip="Guestbook" aria-label="Guestbook">📖</a><a href="/tree" data-tip="Grow your tree" aria-label="Grow your tree" target="_blank" rel="noopener">🎄</a><a href="/adhocists" data-tip="Adhocist Archive" aria-label="Adhocist Archive">🛠️</a><a href="https://www.instagram.com/wooramsol" data-tip="Instagram" aria-label="Instagram" target="_blank" rel="noopener"><img src="/icons/instagram.webp" width="22" height="22" alt=""></a></nav></div></header><!-- GLOBAL-HEADER:END -->
+
+<div class="gb">
 
 <h3>📖 Guestbook</h3>
 
@@ -201,6 +193,7 @@
 
 <div id="posts"></div>
 <button id="load-more" class="load-more" type="button" hidden>Load more</button>
+</div>
 
 <script>
   const firebaseConfig = {
