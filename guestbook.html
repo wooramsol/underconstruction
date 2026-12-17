@@ -160,6 +160,13 @@
   .reply-box { margin: 6px 0 0; }
   .reply-box[hidden] { display: none; }
   .reply-box textarea { margin: 0; }
+  .load-more {
+    display: block; margin: 14px auto 30px; padding: 7px 16px; cursor: pointer;
+    background: #fff; color: #007bff; border: 1px solid #ddd; border-radius: 4px; font: 0.9rem Arial, sans-serif;
+  }
+  .load-more:hover { background: #f5f7ff; border-color: #bbb; }
+  .load-more:disabled { color: #aaa; cursor: default; }
+  .load-more[hidden] { display: none; }
 
   /* "← Back" — identical on every page */
   .back-link {
@@ -191,6 +198,7 @@
 </div>
 
 <div id="posts"></div>
+<button id="load-more" class="load-more" type="button" hidden>Load more</button>
 
 <script>
   const firebaseConfig = {
@@ -256,57 +264,75 @@
     textarea.nextElementSibling.disabled = true;
   }
 
+  // Newest 20 posts live (new ones appear on top), older ones page in with "Load more".
+  // Keeps reads per visit small no matter how big the guestbook grows.
+  const PAGE = 20;
+  let lastDoc = null;
+  function buildPost(doc) {
+    const post = doc.data();
+    const postDiv = document.createElement('div');
+    postDiv.className = 'post';
+    postDiv.id = `post-${doc.id}`;
+    const timeObj = post.createdAt ? post.createdAt.toDate() : new Date();
+    
+    postDiv.innerHTML = `
+      <p style="margin:0; padding-right:25px; white-space: pre-wrap;">${escapeHtml(post.content)}</p>
+      <div class="meta">
+        <button class="reply-toggle" type="button" aria-expanded="false">💬 Reply</button>
+        <small>${formatDate(timeObj)}</small>
+      </div>
+      <div class="input-container reply-box" hidden>
+        <textarea class="reply-input" rows="1" maxlength="500" placeholder="Reply..." 
+          oninput="autoResize(this); checkInput(this, this.nextElementSibling)"></textarea>
+        <button class="comment-submit-btn" disabled>Reply</button>
+      </div>
+      <div id="comments-${escapeHtml(doc.id)}"></div>
+    `;
+
+    const replyInput = postDiv.querySelector('.reply-input');
+    const replyBtn = postDiv.querySelector('.comment-submit-btn');
+    const replyBox = postDiv.querySelector('.reply-box'), toggle = postDiv.querySelector('.reply-toggle');
+    toggle.onclick = () => {
+      const open = replyBox.hidden;
+      replyBox.hidden = !open; toggle.setAttribute('aria-expanded', open);
+      if (open) replyInput.focus();
+    };
+    replyBtn.onclick = async () => {
+      await submitComment(doc.id, replyInput);
+      if (!replyInput.value) { replyBox.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
+    };
+
+    loadComments(doc.id, postDiv.querySelector('[id^="comments-"]'));   // works before the post is on the page
+    return postDiv;
+  }
   function renderPosts() {
-    const postsDiv = document.getElementById('posts');
-    db.collection('posts').orderBy('createdAt', 'asc').onSnapshot(snapshot => {
+    const postsDiv = document.getElementById('posts'), more = document.getElementById('load-more');
+    let first = true;
+    db.collection('posts').orderBy('createdAt', 'desc').limit(PAGE).onSnapshot(snapshot => {
       snapshot.docChanges().forEach(change => {
-        const doc = change.doc;
-        if (change.type === 'added') {
-          const post = doc.data();
-          const postDiv = document.createElement('div');
-          postDiv.className = 'post';
-          postDiv.id = `post-${doc.id}`;
-          const timeObj = post.createdAt ? post.createdAt.toDate() : new Date();
-          
-          postDiv.innerHTML = `
-            <p style="margin:0; padding-right:25px; white-space: pre-wrap;">${escapeHtml(post.content)}</p>
-            <div class="meta">
-              <button class="reply-toggle" type="button" aria-expanded="false">💬 Reply</button>
-              <small>${formatDate(timeObj)}</small>
-            </div>
-            <div class="input-container reply-box" hidden>
-              <textarea class="reply-input" rows="1" maxlength="500" placeholder="Reply..." 
-                oninput="autoResize(this); checkInput(this, this.nextElementSibling)"></textarea>
-              <button class="comment-submit-btn" disabled>Reply</button>
-            </div>
-            <div id="comments-${escapeHtml(doc.id)}"></div>
-          `;
-
-          const replyInput = postDiv.querySelector('.reply-input');
-          const replyBtn = postDiv.querySelector('.comment-submit-btn');
-          const replyBox = postDiv.querySelector('.reply-box'), toggle = postDiv.querySelector('.reply-toggle');
-          toggle.onclick = () => {
-            const open = replyBox.hidden;
-            replyBox.hidden = !open; toggle.setAttribute('aria-expanded', open);
-            if (open) replyInput.focus();
-          };
-          replyBtn.onclick = async () => {
-            await submitComment(doc.id, replyInput);
-            if (!replyInput.value) { replyBox.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
-          };
-
-          postsDiv.prepend(postDiv);
-          loadComments(doc.id);
-        }
-        if (change.type === 'removed') {
-          document.getElementById(`post-${doc.id}`)?.remove();
-        }
+        // 'removed' also fires when an older post slides out of the 20-post window: keep what's on screen
+        if (change.type !== 'added' || document.getElementById(`post-${change.doc.id}`)) return;
+        const el = buildPost(change.doc);
+        if (first) postsDiv.appendChild(el); else postsDiv.prepend(el);
       });
+      if (first) {
+        first = false;
+        lastDoc = snapshot.docs[snapshot.docs.length - 1] || null;
+        more.hidden = snapshot.size < PAGE;
+      }
     });
+    more.onclick = async () => {
+      if (!lastDoc) return;
+      more.disabled = true;
+      const snap = await db.collection('posts').orderBy('createdAt', 'desc').startAfter(lastDoc).limit(PAGE).get();
+      snap.forEach(doc => { if (!document.getElementById(`post-${doc.id}`)) postsDiv.appendChild(buildPost(doc)); });
+      lastDoc = snap.docs[snap.docs.length - 1] || lastDoc;
+      more.hidden = snap.size < PAGE;
+      more.disabled = false;
+    };
   }
 
-  function loadComments(postId) {
-    const container = document.getElementById(`comments-${postId}`);
+  function loadComments(postId, container) {
     db.collection('posts').doc(postId).collection('comments').orderBy('createdAt', 'asc').onSnapshot(snap => {
       container.innerHTML = '';
       snap.forEach(doc => {
