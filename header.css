@@ -47,5 +47,5 @@ body:has(> .gh), body:has(> .wrap > .gh) { padding-top: 0 !important; margin-top
   96% { transform: translateY(-2px) scale(1); }
 }
 .gh-icons a[aria-label="Instagram"] img { animation: gh-hop 2.6s ease-in-out 1s infinite; transform-origin: 50% 100%; }
-.gh-icons a[aria-label="Instagram"]:hover img { animation: none; }
+@media (hover: hover) { .gh-icons a[aria-label="Instagram"]:hover img { animation: none; } }   /* phones keep hopping after a tap */
 @media (prefers-reduced-motion: reduce) { .gh-icons a[aria-label="Instagram"] img { animation: none; } }
