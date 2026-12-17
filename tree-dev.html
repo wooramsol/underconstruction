@@ -152,6 +152,25 @@
         }
         #tree-text::placeholder { color: #3f7f3f; font-size: 14px; }
     </style>
+<style>
+/* Native buttons: every <button> uses the browser's default look (page styles still decide position and size) */
+button, button:hover, button:active, button:focus, button:disabled {
+  appearance: auto !important; background: revert !important; color: revert !important;
+  border: revert !important; border-radius: revert !important; padding: revert !important;
+  font-family: revert !important; font-size: revert !important; font-weight: revert !important;
+  line-height: revert !important; box-shadow: revert !important; text-shadow: revert !important;
+}
+button:disabled { opacity: revert !important; }
+/* Links that act as buttons (menu, Back): drawn like the default button, still real links */
+.nav-link, .back-link {
+  background: ButtonFace !important; color: ButtonText !important;
+  border: 1px solid ButtonBorder !important; border-radius: 3px !important;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important; text-decoration: none !important;
+}
+.back-link { padding: 3px 8px !important; font-size: 13px !important; }
+.nav-link:hover, .back-link:hover { filter: brightness(0.94); }
+.nav-link:active, .back-link:active { filter: brightness(0.88); }
+</style>
 </head>
 <body>
     <div id="tap-hint">tap to play ♪</div>
