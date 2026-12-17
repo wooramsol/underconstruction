@@ -42,7 +42,7 @@
     color: #333; 
     margin-top: 2.6rem;   /* clear of the fixed ← Back */
     margin-bottom: 1rem; 
-    font-size: 1.4em; 
+    font-size: 2em;              /* same title size as the other pages */
   }
   
   .desc { 
@@ -83,6 +83,8 @@
     background-color: #ffffff;
   }
   textarea:focus { outline: none; border-color: #007bff; }
+  #post-content { min-height: 68px; }   /* the main box starts two lines tall */
+  @media (max-width: 600px) { h3 { font-size: 1.5em; } }
 
   .post-submit-btn, .comment-submit-btn {
     position: absolute;
@@ -182,7 +184,7 @@
 
 
 <div class="input-container">
-  <textarea id="post-content" rows="1" maxlength="1000" 
+  <textarea id="post-content" rows="2" maxlength="1000" 
     placeholder="How have you been?" 
     oninput="autoResize(this); checkInput(this, 'post-submit')"></textarea>
   <button id="post-submit" class="post-submit-btn" disabled>Post</button>
