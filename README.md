@@ -121,7 +121,7 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 
 ## 6. 보안 메모
 
-- Open Diary 글·댓글은 화면에 넣기 전에 `escapeHtml`로 처리합니다. 사용자 입력을 `innerHTML`에 그대로 넣지 않습니다.
-- Open Diary의 삭제·수정은 Firestore 규칙으로 막혀 있습니다. 삭제는 Firebase 콘솔에서 합니다.
+- Guestbook(예전 Open Diary, `guestbook.html`) 글·댓글은 화면에 넣기 전에 `escapeHtml`로 처리합니다. 사용자 입력을 `innerHTML`에 그대로 넣지 않습니다.
+- Guestbook의 삭제·수정은 Firestore 규칙으로 막혀 있습니다. 삭제는 Firebase 콘솔에서 합니다.
 - 개인 문서(신분증 등) 이미지는 이 레포에 올리지 않습니다. 레포는 공개되어 있고 git 기록에도 남습니다.
 - 외부 링크에는 항상 `rel="noopener"`를 붙입니다.
