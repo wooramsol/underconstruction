@@ -107,7 +107,7 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
             overflow-wrap: break-word; 
         }
         
-        /* Desktop: text beside the images never gets taller than the images — cut with "…" (see clampDescriptions) */
+        /* Long descriptions are cut with "…" (desktop: to the image height, phones: to one screen) — see the clamp script */
         .project-description.clamped { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
         hr { border: 0; border-top: var(--line-weight) solid var(--border-color); margin: 0; width: 100%; }
         .header-line { margin-top: 0; margin-bottom: 0; }
@@ -133,7 +133,7 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
             /* pair: two tall media side by side on phones too (e.g. Candles) */
             .project-item.pair .project-images { gap: 6px; flex-wrap: nowrap; }
             .project-item.pair .project-images a { display: block; flex: var(--ar, 1) 1 0; }   /* width ∝ aspect ratio → equal heights */
-            .project-description { min-width: 100%; margin: 15px 0 0; }
+            .project-description { min-width: 100%; margin: 15px 0 0; flex: none; }   /* flex:none so a clamped text keeps its height in the column */
         }
     </style>
 </head>
@@ -655,27 +655,38 @@ Available on the Chrome Web Store:</div>
     <div class="tooltip" id="tooltip"></div>
 
     <script>
-/* Keep each description no taller than its images on desktop: show as many whole lines as fit, end with "…" */
+/* Long descriptions end with "…" instead of overflowing:
+   - desktop: no taller than the images beside them
+   - phones:  images + text together fit on one screen (at least 3 lines are always shown) */
 (function () {
   var wide = matchMedia('(min-width: 851px)');
+  var screenH = innerHeight, lastW = innerWidth;   // phone address bars change the height while scrolling: ignore that
   function clampAll() {
     document.querySelectorAll('.project-item').forEach(function (item) {
       var d = item.querySelector('.project-description'), imgs = item.querySelector('.project-images');
       if (!d || !imgs) return;
       d.classList.remove('clamped'); d.style.webkitLineClamp = '';
-      if (!wide.matches) return;
       var lh = parseFloat(getComputedStyle(d).lineHeight) || 25.6;
-      var room = imgs.getBoundingClientRect().height;
-      if (room > 0 && d.scrollHeight > room + 1) {
+      var imgH = imgs.getBoundingClientRect().height, room, min;
+      if (wide.matches) { room = imgH; min = 1; }
+      else {
+        var cs = getComputedStyle(item), dm = getComputedStyle(d);
+        room = screenH - imgH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+             - (parseFloat(cs.rowGap) || 0) - parseFloat(dm.marginTop) - parseFloat(dm.marginBottom);
+        min = 3;
+      }
+      if (imgH > 0 && d.scrollHeight > Math.max(room, min * lh) + 1) {
         d.classList.add('clamped');
-        d.style.webkitLineClamp = String(Math.max(1, Math.floor(room / lh)));
+        d.style.webkitLineClamp = String(Math.max(min, Math.floor(room / lh)));
       }
     });
   }
   var t; function later() { clearTimeout(t); t = setTimeout(clampAll, 120); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clampAll); else clampAll();
   addEventListener('load', function () { clampAll(); setTimeout(clampAll, 1500); });   // late video posters
-  addEventListener('resize', later);
+  addEventListener('resize', function () {
+    if (wide.matches || innerWidth !== lastW) { lastW = innerWidth; screenH = innerHeight; later(); }   // width / rotation changes only on phones
+  });
   // images / video posters may change size as they load
   document.addEventListener('load', function (e) { if (e.target.closest && e.target.closest('.project-images')) later(); }, true);
   document.addEventListener('loadedmetadata', function (e) { if (e.target.closest && e.target.closest('.project-images')) later(); }, true);
