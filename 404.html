@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Page not found — Ramsol's Repository</title>
+  <!-- Served by GitHub Pages for any missing address, at any depth: use absolute paths only -->
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; padding: 20px; text-align: center; color: #000; }
+    h1 { margin: 60px 0 10px; }
+    h1 a { color: blue; }
+    .code { font-size: 5em; font-weight: bold; margin: 50px 0 0; letter-spacing: 4px; }
+    p { line-height: 1.6; color: #333; }
+    .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 28px 0; }
+    .links a {
+      padding: 6px 12px; font-size: 0.9em; color: blue; text-decoration: none; background: #fff;
+      border: 1px solid #ddd; border-radius: 4px; transition: background .12s, border-color .12s, transform .05s;
+    }
+    .links a:hover { background: #f5f7ff; border-color: #bbb; }
+    .links a:active { background: #e8ecff; transform: translateY(1px); }
+    .tried { font-size: 0.85em; color: #888; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1><a href="/">Ramsol's Repository</a></h1>
+  <div class="code">404</div>
+  <p>This page doesn't exist, or it has moved.<br>Maybe it got improvised into something else.</p>
+  <p class="tried" id="tried"></p>
+  <nav class="links">
+    <a href="/">← Back to all projects</a>
+    <a href="/adhocists">🛠️ Adhocist Archive</a>
+  </nav>
+  <script>
+    // Show which address was missing (as text, never as HTML)
+    var path = location.pathname; try { path = decodeURIComponent(path); } catch (_) {}
+    document.getElementById('tried').textContent = path.length > 1 ? 'Not found: ' + path : '';
+  </script>
+</body>
+</html>

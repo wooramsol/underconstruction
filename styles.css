@@ -21,13 +21,24 @@
     .instagram-media{margin:0 auto !important;}
 }
 
-/* "← Back" link, top-left on project pages (same look as Open Diary) */
+/* "← Back" link, top-left — identical on every page (reference: Open Diary) */
 .back-link {
     position: fixed; top: 10px; left: 10px; z-index: 1000;
-    padding: 5px 10px; font-size: 0.9em;
+    padding: 5px 10px; font: 14.4px/1.6 Arial, sans-serif;
     background: rgba(255, 255, 255, 0.8); color: blue; text-decoration: none;
     border: 1px solid #ddd; border-radius: 4px;
     transition: background .12s, border-color .12s, transform .05s;
 }
 .back-link:hover { background: #fff; border-color: #bbb; }
 .back-link:active { background: #eef1ff; transform: translateY(1px); }
+
+/* Prev / Next project links (written by build.js) */
+.project-nav { display: flex; justify-content: space-between; gap: 12px; max-width: 1000px; margin: 40px auto 0; padding: 0 10px; }
+.project-nav a {
+    padding: 8px 12px; font-size: 0.9em; color: blue; text-decoration: none; background: #fff;
+    border: 1px solid #ddd; border-radius: 4px; max-width: 48%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    transition: background .12s, border-color .12s, transform .05s;
+}
+.project-nav a:hover { background: #f5f7ff; border-color: #bbb; }
+.project-nav a:active { background: #e8ecff; transform: translateY(1px); }

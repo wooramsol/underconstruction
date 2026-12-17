@@ -43,3 +43,15 @@
   if (desktop.addEventListener) desktop.addEventListener('change', layoutAll);
   else desktop.addListener(layoutAll);
 })();
+
+// "← Back": if you came here from this site, go back in history so the main page
+// returns to the same scroll position. Opened directly (e.g. from a shared link) → go to "/".
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.back-link');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    var fromHere = false;
+    try { fromHere = document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}
+    if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+})();

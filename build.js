@@ -20,3 +20,24 @@ html = html.replace(/<main id="project-container" data-build="[^"]*"><!-- PROJEC
   `<main id="project-container" data-build="${hash}"><!-- PROJECTS:START -->${out}<!-- PROJECTS:END --></main>`);
 fs.writeFileSync(file, html);
 console.log('index.html: pre-rendered', (out.match(/class="project-item[" ]/g) || []).length, 'projects, hash', hash);
+
+// Prev / Next links on project detail pages, in the same order as the main page.
+// Only projects with their own page (no external `link`). Independent app pages
+// that don't use the shared gallery (e.g. rps_machine) are linked to but left untouched.
+const projectData = new Function(pick(/const projectData = \[[\s\S]*?\n        \];/, 'projectData') + '\nreturn projectData;')();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const seq = projectData.filter(p => !p.link && fs.existsSync(`${__dirname}/${p.folder}.html`));
+let navCount = 0;
+seq.forEach((p, k) => {
+  const f = `${__dirname}/${p.folder}.html`;
+  let page = fs.readFileSync(f, 'utf8');
+  if (!page.includes('gallery.css')) return;
+  const prev = seq[(k - 1 + seq.length) % seq.length], next = seq[(k + 1) % seq.length];
+  const nav = `<!-- PROJECT-NAV:START --><nav class="project-nav" aria-label="More projects">` +
+    `<a class="pn-prev" href="${prev.folder}" rel="prev">← ${esc(prev.title)}</a>` +
+    `<a class="pn-next" href="${next.folder}" rel="next">${esc(next.title)} →</a></nav><!-- PROJECT-NAV:END -->`;
+  if (/<!-- PROJECT-NAV:START -->[\s\S]*?<!-- PROJECT-NAV:END -->/.test(page)) page = page.replace(/<!-- PROJECT-NAV:START -->[\s\S]*?<!-- PROJECT-NAV:END -->/, nav);
+  else page = page.replace(/(\s*)<footer/, `\n  ${nav}$1<footer`);
+  fs.writeFileSync(f, page); navCount++;
+});
+console.log('project pages: prev/next links updated on', navCount, 'pages');
