@@ -42,3 +42,6 @@
 }
 .project-nav a:hover { background: #f5f7ff; border-color: #bbb; }
 .project-nav a:active { background: #e8ecff; transform: translateY(1px); }
+
+/* Project title (main heading): same size as the old title <h2>, with room above for the fixed "← Back" */
+.project-h { font-size: 2em; margin: 70px 0 20px; }

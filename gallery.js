@@ -4,14 +4,39 @@
   var COLUMNS = 2;
   var desktop = window.matchMedia('(min-width: 601px)');
 
-  function ratio(img) {
+  function media(el) { return el.matches('img, video') ? el : el.querySelector('img, video'); }
+  function ratio(el) {
+    var img = media(el) || el;
     var w = +img.getAttribute('width') || img.naturalWidth || 1;
     var h = +img.getAttribute('height') || img.naturalHeight || 1;
     return h / w;
   }
 
+  // Videos with data-sound start muted (autoplay rule) and get a "🔊 Tap for sound" button in the middle
+  function addSoundButtons(g) {
+    g.querySelectorAll('video[data-sound]').forEach(function (v) {
+      if (v.parentNode.classList.contains('sound-wrap')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'sound-wrap';
+      v.parentNode.insertBefore(wrap, v);
+      wrap.appendChild(v);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sound-btn'; b.textContent = '🔊 Tap for sound';
+      wrap.appendChild(b);
+      b.addEventListener('click', function () {
+        v.muted = false; v.currentTime = 0; v.play();
+        wrap.classList.add('sound-on');
+      });
+      v.addEventListener('click', function () {          // tap the video again to mute
+        if (!wrap.classList.contains('sound-on')) return;
+        v.muted = true; wrap.classList.remove('sound-on');
+      });
+    });
+  }
+
   function layout(g) {
-    var imgs = g._imgs || (g._imgs = Array.prototype.slice.call(g.querySelectorAll('img, video')));
+    if (!g._imgs) addSoundButtons(g);
+    var imgs = g._imgs || (g._imgs = Array.prototype.filter.call(g.children, function (el) { return media(el); }));
     g.innerHTML = '';
     if (!desktop.matches || imgs.length < 2) {
       g.classList.remove('is-masonry');
