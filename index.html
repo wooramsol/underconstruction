@@ -10,7 +10,9 @@
         gtag('config', 'G-3111S3TSQ5');
     </script>
     <meta charset="UTF-8">
-    <script>/* show clean URLs: /page.html → /page, /index.html → / */(function(){var p=location.pathname;if(location.protocol!=="file:"&&/\.html$/.test(p)){history.replaceState(null,"",p.replace(/(^|\/)index\.html$/,"$1").replace(/\.html$/,"")+location.search+location.hash);}})();</script>
+    <script>/* coming back from a project page: land on that project, then tidy the address bar */
+addEventListener('load', function () { if (location.hash.length > 1) { var el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView({ block: 'start' }); history.replaceState(null, '', location.pathname + location.search); } });</script>
+<script>/* show clean URLs: /page.html → /page, /index.html → / */(function(){var p=location.pathname;if(location.protocol!=="file:"&&/\.html$/.test(p)){history.replaceState(null,"",p.replace(/(^|\/)index\.html$/,"$1").replace(/\.html$/,"")+location.search+location.hash);}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Ramsol's Repository — Ramsol Jeong (정우람솔), Inventor &amp; Product Designer</title>
     <meta name="description" content="Ramsol Jeong (정우람솔, 람솔, 우람솔 · wooramsol) — inventor and product designer. Portfolio of patented products, AI web apps, 3D-printed designs and experimental objects.">
@@ -148,7 +150,7 @@
     <hr class="header-line">
 
     <main id="project-container" data-build="-2001723352"><!-- PROJECTS:START -->
-                <section class="project-item">
+                <section class="project-item" id="choo_choo_train_whistle">
                     <div class="project-images">
                         
                             <a href="choo_choo_train_whistle" class="main">
@@ -167,7 +169,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item pair">
+                <section class="project-item pair" id="candles">
                     <div class="project-images">
                         
                             <a href="candles" class="main">
@@ -186,7 +188,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="let_there_be_light">
                     <div class="project-images">
                         
                             <a href="https://www.youtube.com/shorts/7NMi1px5aP8" target="_blank" rel="noopener" class="main">
@@ -205,7 +207,7 @@ Demo: <a href="https://www.youtube.com/shorts/7NMi1px5aP8" target="_blank" rel="
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="ad_hoc_lamp">
                     <div class="project-images">
                         
                             <a href="ad_hoc_lamp" class="main">
@@ -225,7 +227,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="makemecubemaster">
                     <div class="project-images">
                         
                             <a href="https://wooramsol.github.io/makemecubemaster/" target="_blank" rel="noopener" class="main">
@@ -247,7 +249,7 @@ Demo: <a href="https://www.youtube.com/shorts/P-S4AqNKu9Q" target="_blank" rel="
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="blinktype">
                     <div class="project-images">
                         
                             <a href="https://wooramsol.github.io/blinktype/" target="_blank" rel="noopener" class="main">
@@ -268,7 +270,7 @@ Demo: <a href="https://www.youtube.com/shorts/a3krPiVVfKI" target="_blank" rel="
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="rps_machine">
                     <div class="project-images">
                         
                             <a href="rps_machine" target="_blank" rel="noopener" class="main">
@@ -284,7 +286,7 @@ Demo: <a href="https://www.youtube.com/shorts/PsY-UNUogpY" target="_blank" rel="
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="easy_cap">
                     <div class="project-images">
                         
                             <a href="easy_cap" class="">
@@ -303,7 +305,7 @@ International Patent (PCT) Application No. US 20170183130</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="butane_canister_recycling_tool">
                     <div class="project-images">
                         
                             <a href="butane_canister_recycling_tool" class="">
@@ -323,7 +325,7 @@ Inexpensive to manufacture and easy to use, the clip punctures the can when stru
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="ad_hoc_products">
                     <div class="project-images">
                         
                             <a href="ad_hoc_products" class="">
@@ -347,7 +349,7 @@ Adhocists are everywhere:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="moment_clock">
                     <div class="project-images">
                         
                             <a href="moment_clock" class="main">
@@ -366,7 +368,7 @@ Exhibited at MAISON & OBJET 2017, Paris, France.</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="time_to_leave_stool">
                     <div class="project-images">
                         
                             <a href="time_to_leave_stool" class="main">
@@ -388,7 +390,7 @@ This chair gently encourages your friend to get up and leave.</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="plate_rack">
                     <div class="project-images">
                         
                             <a href="plate_rack" class="main">
@@ -409,7 +411,7 @@ In this set, one out of four plates has holes, allowing them to be stacked.</div
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="string_gun">
                     <div class="project-images">
                         
                             <a href="string_gun" class="main">
@@ -426,7 +428,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="less_stapler">
                     <div class="project-images">
                         
                             <a href="less_stapler" class="">
@@ -442,7 +444,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="a2_lamp">
                     <div class="project-images">
                         
                             <a href="a2_lamp" class="">
@@ -465,7 +467,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="a4_station">
                     <div class="project-images">
                         
                             <a href="a4_station" class="">
@@ -486,7 +488,7 @@ Design patent number: 30-2015-0049955</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="side_table">
                     <div class="project-images">
                         
                             <a href="side_table" class="">
@@ -503,7 +505,7 @@ It can hold up to 2 kg and is made by bending 2mm stainless steel, then covered 
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="antibody_incubator">
                     <div class="project-images">
                         
                             <a href="antibody_incubator" class="">
@@ -523,7 +525,7 @@ Exhibited at Gwangju Design Biennale 2017, Gwangju, Korea.</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="upcycled_speaker">
                     <div class="project-images">
                         
                             <a href="upcycled_speaker" class="">
@@ -542,7 +544,7 @@ Watch how it was made:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="breathfrom">
                     <div class="project-images">
                         
                             <a href="breathfrom" class="">
@@ -564,7 +566,7 @@ Crowdfunding attempt on Kickstarter was unsuccessful.</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="lil_dial">
                     <div class="project-images">
                         
                             <a href="lil_dial" class="">
@@ -581,7 +583,7 @@ Users can perform custom actions such as moving timelines or adjusting sensitivi
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="drone_capture_sight">
                     <div class="project-images">
                         
                             <a href="drone_capture_sight" class="">
@@ -598,7 +600,7 @@ Mounted on the rail of rifles, it allows users to take quick action while aiming
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="shower_legs">
                     <div class="project-images">
                         
                             <a href="shower_legs" class="">
@@ -615,7 +617,7 @@ It is made of silicone to fit various sizes.</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="cup_radio">
                     <div class="project-images">
                         
                             <a href="cup_radio" class="">
@@ -632,7 +634,7 @@ Touching the antenna lets you change the receiving frequency.</div>
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="ear_holder">
                     <div class="project-images">
                         
                             <a href="ear_holder" class="">
@@ -652,7 +654,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="pencil_sharpener+holder">
                     <div class="project-images">
                         
                             <a href="pencil_sharpener+holder" class="">
@@ -671,7 +673,7 @@ Download:
                 </section>
                 <hr>
             
-                <section class="project-item">
+                <section class="project-item" id="click_to_fart">
                     <div class="project-images">
                         
                             <a href="click_to_fart" class="main">
@@ -801,7 +803,7 @@ Available on the Chrome Web Store: <a href="https://chromewebstore.google.com/de
         // result into <main> so search engines and link previews see the projects without JS.
         function projectsHTML() {
             return projectData.map((p, pIdx) => `
-                <section class="project-item${p.pair ? ' pair' : ''}">
+                <section class="project-item${p.pair ? ' pair' : ''}" id="${p.folder}">
                     <div class="project-images">
                         ${p.images.map((img, idx) => `
                             <a href="${p.link || `${p.folder}`}"${p.link || p.app ? ' target="_blank" rel="noopener"' : ''} class="${idx === p.main ? 'main' : ''}">

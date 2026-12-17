@@ -44,14 +44,11 @@
   else desktop.addListener(layoutAll);
 })();
 
-// "← Back": if you came here from this site, go back in history so the main page
-// returns to the same scroll position. Opened directly (e.g. from a shared link) → go to "/".
+// "← Back" always goes to the main page, scrolled to this project's spot in the list
+// (prev/next links would make a plain history-back land on another project instead).
 (function () {
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a.back-link');
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    var fromHere = false;
-    try { fromHere = document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}
-    if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
+  var slug = decodeURIComponent(location.pathname.replace(/^\/|\.html$/g, ''));
+  document.querySelectorAll('a.back-link').forEach(function (a) {
+    if (slug) a.setAttribute('href', '/#' + encodeURIComponent(slug));
   });
 })();
