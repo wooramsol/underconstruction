@@ -85,6 +85,9 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
             min-width: 0; 
         }
         .project-images a { flex: 0 1 auto; min-width: 0; display: block; }
+        /* each thumbnail box has its final size before the image/video loads (Safari otherwise resizes videos late,
+           the descriptions get re-clamped and the page jumps while scrolling) */
+        .project-images a { aspect-ratio: var(--ar); overflow: hidden; background: #f0f0f0; }
 
         .project-images img, .project-images video { 
             display: block; 
@@ -130,7 +133,7 @@ addEventListener('load', function () { if (location.hash.length > 1) { var el = 
                 gap: 10px; 
             }
             .project-images { width: 100%; gap: 0; }
-            .project-images a { flex: 1 1 100%; aspect-ratio: var(--ar); overflow: hidden; background: #f0f0f0; }   /* box is fixed before the media loads, so nothing below moves (Safari has no scroll anchoring) */
+            .project-images a { flex: 1 1 100%; }
             .project-images img, .project-images video { width: 100%; height: auto; max-width: 100%; max-height: none; }
             .project-images a:not(.main) { display: none; } 
             /* pair: two tall media side by side on phones too (e.g. Candles) */
@@ -699,13 +702,17 @@ Available on the Chrome Web Store:</div>
   }
   var t; function later() { clearTimeout(t); t = setTimeout(clampAll, 120); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clampAll); else clampAll();
-  addEventListener('load', function () { clampAll(); setTimeout(clampAll, 1500); });   // late video posters
+  // Desktop: re-check once everything has loaded. Phones: box sizes are fixed, so only re-check when the web font
+  // arrives (early) — re-clamping later would shift the page while the visitor is scrolling.
+  addEventListener('load', function () { if (wide.matches) { clampAll(); setTimeout(clampAll, 1500); } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(clampAll);
   addEventListener('resize', function () {
     if (wide.matches || innerWidth !== lastW) { lastW = innerWidth; screenH = innerHeight; later(); }   // width / rotation changes only on phones
   });
   // images / video posters may change size as they load
-  document.addEventListener('load', function (e) { if (e.target.closest && e.target.closest('.project-images')) later(); }, true);
-  document.addEventListener('loadedmetadata', function (e) { if (e.target.closest && e.target.closest('.project-images')) later(); }, true);
+  // (thumbnail boxes have a fixed size, so phones don't need this; re-clamping there could move the page while scrolling)
+  document.addEventListener('load', function (e) { if (wide.matches && e.target.closest && e.target.closest('.project-images')) later(); }, true);
+  document.addEventListener('loadedmetadata', function (e) { if (wide.matches && e.target.closest && e.target.closest('.project-images')) later(); }, true);
 })();
 </script>
 <script>
