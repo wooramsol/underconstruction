@@ -72,6 +72,7 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 - `desc`: 줄바꿈은 `\n`입니다. 링크는 `<a href="…" target="_blank" rel="noopener">…</a>`로 넣습니다.
 - 링크는 **주소를 그대로 노출하지 않고 문구 자체를 링크로** 씁니다. 본문 끝에 한 줄 띄우고 `<a href="…" target="_blank" rel="noopener">Demo</a>`처럼 씁니다.
 - 다운로드는 `Download`, 설명 영상은 `How does it work`처럼 문구를 링크로 씁니다. 파일 종류(STL, CAD)는 적지 않습니다.
+- **앱스토어 앱**은 본문 마지막 줄을 `앱이름 is now available on the App Store.`로 쓰고 `App Store`를 링크로 겁니다. 문장 중간에 있는 링크라 메인 섬네일 옆 설명에도 그대로 보입니다(예: NoFakeCam, WordBaduk).
 - 소리가 중요한 영상은 상세 페이지 `<video>`에 `data-sound`를 붙이면 가운데에 "🔊 Tap for sound" 버튼이 생깁니다(`gallery.js`).
 - 상세 페이지 영상은 `src` 대신 **`data-src`**로 넣고 `autoplay` 없이 `preload="none"`, `style="aspect-ratio:가로/세로"`를 붙입니다. 화면에 들어올 때만 받아서 재생하고, 나가면 멈춥니다(`gallery.js`). 예:
   `<video data-src="폴더/1.mp4" poster="폴더/poster_1.webp" width="676" height="1200" muted loop playsinline preload="none" style="aspect-ratio:676/1200" data-sound aria-label="…"></video>`
