@@ -84,6 +84,7 @@ ffmpeg -ss 2 -i 원본.mov -frames:v 1 -vf "scale=-2:600" -q:v 80 폴더/poster.
 ### 공통 페이지 요소
 
 - **글로벌 헤더**: 메인, 프로젝트 상세 페이지, Adhocist Archive, Guestbook, 404에는 상단 고정 헤더(제목 + 아이콘 📖 🎄 🛠️ 인스타그램; 인스타그램 아이콘은 주기적으로 통통 튑니다)가 있습니다. 마크업은 `build.js`의 `HEADER_ICONS`/`headerHTML`이 `<!-- GLOBAL-HEADER:START -->` 표시 사이에 써 넣고, 모양은 `header.css`입니다. 새 사이트 페이지에는 빈 표시(`<!-- GLOBAL-HEADER:START --><!-- GLOBAL-HEADER:END -->`)와 `/header.css`를 넣고 `node build.js`를 실행하세요.
+- **오늘 방문자 수**: 헤더 아이콘 왼쪽 숫자(툴팁 Today's visitors). `/visitors.js`가 Firestore `visits/{YYYY-MM-DD}`(한국 시간)의 `n`을 브라우저당 하루 한 번 +1 하고 표시합니다. Firebase SDK 없이 REST API를 씁니다. 규칙은 +1만 허용합니다.
 - **독립 프로젝트**(Grow your tree, RPS Machine, 외부 웹앱)에는 헤더를 넣지 않습니다. Guestbook은 자체 디자인을 유지하되 글로벌 헤더는 넣습니다.
 - 프로젝트 페이지에서 헤더 제목을 누르면 메인의 그 프로젝트 위치로 돌아갑니다(`gallery.js` → `/#폴더이름`).
 - 없는 주소는 `404.html`이 보여줍니다. 어느 깊이의 주소에서도 쓰이므로 이 파일 안의 경로는 모두 `/`로 시작해야 합니다.

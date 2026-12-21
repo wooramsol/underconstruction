@@ -30,13 +30,27 @@
   padding: 4px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .12s;
 }
 .gh-icons a:hover::after { opacity: 1; }
+/* today's visitors: a plain number left of the icons (filled in by /visitors.js) */
+.gh-count {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-width: 40px; height: 40px; padding: 0 4px; font-size: 15px; font-variant-numeric: tabular-nums;
+  color: #555; opacity: 0; transition: opacity .2s; cursor: default;
+}
+.gh-count.on { opacity: 1; }
+.gh-count::after {
+  content: attr(data-tip); position: absolute; top: 44px; right: 0; white-space: nowrap;
+  font: 12px "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #fff; background: rgba(0, 0, 0, .8);
+  padding: 4px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .12s;
+}
+.gh-count:hover::after { opacity: 1; }
 /* the header sits flush with the top of the page */
 body:has(> .gh), body:has(> .wrap > .gh) { padding-top: 0 !important; margin-top: 0 !important; }
 @media (max-width: 850px) {
   .gh-title { font-size: 1.15em; }
   .gh-icons { gap: 0; }
   .gh-icons a { width: 34px; height: 34px; font-size: 19px; }
-  .gh-icons a::after { display: none; }
+  .gh-icons a::after, .gh-count::after { display: none; }
+  .gh-count { min-width: 28px; height: 34px; font-size: 14px; }
 }
 /* Instagram icon hops now and then to invite a click; stops on hover and for reduced-motion users */
 @keyframes gh-hop {
@@ -49,3 +63,12 @@ body:has(> .gh), body:has(> .wrap > .gh) { padding-top: 0 !important; margin-top
 .gh-icons a[aria-label="Instagram"] img { animation: gh-hop 2.6s ease-in-out 1s infinite; transform-origin: 50% 100%; }
 @media (hover: hover) { .gh-icons a[aria-label="Instagram"]:hover img { animation: none; } }   /* phones keep hopping after a tap */
 @media (prefers-reduced-motion: reduce) { .gh-icons a[aria-label="Instagram"] img { animation: none; } }
+/* never wider than the screen: the title gets "…" before anything overflows; tighter on small phones */
+.gh-title-wrap { min-width: 0; }
+.gh-title { display: block; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) {
+  .gh-in { gap: 6px; }
+  .gh-title { font-size: 1em; }
+  .gh-icons a { width: 28px; }
+  .gh-count { min-width: 24px; font-size: 13px; padding: 0 2px; }
+}

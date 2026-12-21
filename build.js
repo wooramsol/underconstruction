@@ -54,8 +54,9 @@ const HEADER_ICONS = [
 const headerHTML = (titleTag) => `<!-- GLOBAL-HEADER:START --><header class="gh"><div class="gh-in">` +
   `<${titleTag} class="gh-title-wrap"><a class="gh-title" href="/">Ramsol's Repository</a></${titleTag}>` +
   `<nav class="gh-icons" aria-label="Links">` +
+  `<span class="gh-count" data-tip="Today's visitors" aria-label="Today's visitors"></span>` +
   HEADER_ICONS.map(([e, t, href, blank]) => `<a href="${href}" data-tip="${t}" aria-label="${t}"${blank ? ' target="_blank" rel="noopener"' : ''}>${e.startsWith('/') ? `<img src="${e}" width="22" height="22" alt="">` : e}</a>`).join('') +
-  `</nav></div></header><!-- GLOBAL-HEADER:END -->`;
+  `</nav></div></header><script src="/visitors.js" defer></script><!-- GLOBAL-HEADER:END -->`;
 const sitePages = fs.readdirSync(__dirname).filter(f => f.endsWith('.html')).filter(f => {
   const s = fs.readFileSync(`${__dirname}/${f}`, 'utf8');
   return s.includes('<!-- GLOBAL-HEADER:START -->');
