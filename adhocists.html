@@ -139,7 +139,7 @@
     <form class="upload" id="upload" role="dialog" aria-modal="true" aria-label="Share your finding">
       <button class="up-x" id="upX" type="button" aria-label="Close">×</button>
       <h2>Share your finding</h2>
-      <label class="drop" id="drop" for="file">Drag &amp; drop up to 5 photos, or <b>choose files</b></label>
+      <label class="drop" id="drop" for="file">Drag &amp; drop or paste up to 5 photos, or <b>choose files</b></label>
       <input type="file" id="file" accept="image/*" multiple>
       <div class="thumbs" id="thumbs"></div>
       <textarea id="caption" maxlength="100" placeholder="Name your finding" aria-label="Name your finding"></textarea>
@@ -399,10 +399,11 @@
     });
     for (let i = 0; i < busy; i++) box.insertAdjacentHTML('beforeend', '<div class="th busy">…</div>');
     const n = photos.length + busy;
-    drop.innerHTML = n === 0 ? 'Drag &amp; drop up to 5 photos, or <b>choose files</b>'
-      : n < MAX ? `${n} / ${MAX} photos · add more: drag &amp; drop, or <b>choose files</b>` : `${MAX} / ${MAX} photos`;
+    drop.innerHTML = n === 0 ? 'Drag &amp; drop or paste up to 5 photos, or <b>choose files</b>'
+      : n < MAX ? `${n} / ${MAX} photos · add more: drag &amp; drop, paste, or <b>choose files</b>` : `${MAX} / ${MAX} photos`;
   }
   function addFiles(list) {
+    if ($('send').disabled) return;   // an upload is in progress: don't mix new photos into it
     msg.textContent = '';
     let files = [...list];
     const room = MAX - photos.length - busy;
@@ -429,6 +430,20 @@
   ['dragenter', 'dragover'].forEach(t => bg.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(t => bg.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === bg) drop.classList.remove('over'); }));
   bg.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  // Paste (Ctrl/⌘+V) images copied from anywhere — a screenshot, a photo in another tab — while the upload
+  // window is open. Pasting plain text (e.g. into the caption) works as usual.
+  addEventListener('paste', e => {
+    if (!bg.classList.contains('open')) return;
+    const cd = e.clipboardData; if (!cd) return;
+    // files: real files (e.g. copied in Finder/Explorer); items: images copied from a page or a screenshot
+    let all = [...(cd.files || [])];
+    if (!all.length) all = [...cd.items].filter(it => it.kind === 'file').map(it => it.getAsFile()).filter(Boolean);
+    if (!all.length) return;                       // plain text: paste as usual
+    e.preventDefault();
+    const imgs = all.filter(f => !f.type || f.type.startsWith('image/'));
+    if (!imgs.length) { msg.textContent = 'Please paste image files only.'; return; }
+    addFiles(imgs);
+  });
   // Dropping photos onto the page (outside the window) opens the upload window instead of leaving the site
   addEventListener('dragover', e => { if (!bg.classList.contains('open') && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   addEventListener('drop', e => {
