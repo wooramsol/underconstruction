@@ -29,6 +29,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#e6e6e6);--red:light-dark(#d4001f,#ff4d5e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#fff;--ink:#111;--red:#d4001f}@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#e6e6e6;--red:#ff4d5e}}}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink)}
 main{position:fixed;inset:0;overflow:hidden;cursor:default;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 pre{margin:0;font:var(--f,12px)/.92  "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace}
@@ -46,11 +47,11 @@ button{background:none;border:0;padding:0;min-height:44px;color:var(--red);curso
 #close{transform:scaleX(-1);margin-top:6px}
 #cap{font:13px/18px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace;margin-top:6px;white-space:pre}
 @media(min-width:601px){main:has(#view:not([hidden])) nav{max-width:calc(100% - clamp(168px,24vw,280px))}}
-@media(max-width:600px){nav{padding-right:0;bottom:auto;top:0}}
+@media(max-width:600px){main:has(#view:not([hidden])) nav a{display:none}nav{padding-right:0;bottom:auto;top:0}}
 [hidden]{display:none!important}
 #probe{position:absolute;visibility:hidden}
 </style></head><body>
-<main id="stage"><pre id="field" role="img" aria-label="A screen packed with ASCII characters that part along the path of the pointer or gaze and slowly close again"></pre><nav><button id="cam">[hand](#webcam)</button><button id="peek" hidden>[hide cam](#hide)</button><a href="/" target="_blank" rel="noopener">[by @wooramsol](/)</a><span id="note" role="status" hidden></span></nav>
+<main id="stage"><pre id="field" role="img" aria-label="A screen packed with ASCII characters that part along the path of the pointer or fingertips and slowly close again"></pre><nav><button id="cam">use webcam</button><button id="peek" hidden>hide cam</button><a href="/" target="_blank" rel="noopener">by @wooramsol</a><span id="note" role="status"></span></nav>
 <figure id="view" hidden><div><video id="vid" muted playsinline></video><canvas id="marks"></canvas></div><canvas id="close"></canvas><figcaption id="cap"></figcaption></figure></main>
 <pre id="probe" aria-hidden="true">00000000000000000000</pre>
 <script type="module">
@@ -59,7 +60,8 @@ const $=i=>document.getElementById(i);
 let cw=8,rh=18,cols=0,rows=0,W=0,H=0,R=100,clock=0,seen=-9,mode='mouse',wide=1; // mode: mouse | load | hand
 let shut=new Float32Array(0),grain=shut,shoots=[],greeting=true;
 // a pen leaves a trail: one for the pointer, one for each fingertip. x,y is where it is, ax,ay where it is going
-const pen=()=>({x:0,y:0,ax:0,ay:0,pace:0,walked:Math.random()*900,sprout:0,side:1,on:false});
+const pen=()=>({x:0,y:0,ax:0,ay:0,pace:0,walked:Math.random()*900,sprout:0,side:1,on:false,lx:0,ly:0});
+const put=(p,x,y)=>{p.x=p.ax=p.lx=x;p.y=p.ay=p.ly=y;p.pace=0}; // set a pen down somewhere new, without a streak
 const mouse=pen(),tips=[pen(),pen(),pen(),pen(),pen()];
 const {sin,cos,hypot,random,PI}=Math,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const STAY=4.2; // seconds the middle of a fresh trail stays open
@@ -71,11 +73,11 @@ const RAMP=[..."..':,;~-=+i*cxo"].map(c=>HTML[ALL.indexOf(c)]),FILL=1.7; // seco
 let glyph=new Uint8Array(0);
 function size(){
   let p=$('probe').getBoundingClientRect();const s=$('stage').getBoundingClientRect();
-  const f=Math.max(12,Math.min(18,Math.sqrt(s.width*s.height/21000/.46)))|0;if(f!==size.f){size.f=f;document.documentElement.style.setProperty('--f',f+'px');p=$('probe').getBoundingClientRect()}
+  const f=Math.max(12,Math.min(28,Math.sqrt(s.width*s.height/21000/.46)))|0;if(f!==size.f){size.f=f;document.documentElement.style.setProperty('--f',f+'px');p=$('probe').getBoundingClientRect()}
   cw=p.width/20;rh=p.height;W=s.width;H=s.height;R=Math.max(58,Math.min(120,Math.min(W,H)*.15))*wide;
   const c=Math.ceil(W/cw),r=Math.ceil(H/rh);
   if(c!==cols||r!==rows){cols=c;rows=r;shut=new Float32Array(c*r).fill(-9);glyph=Uint8Array.from({length:c*r},pick);grain=Float32Array.from(shut,()=>random()*.28);shoots=[]}
-  if(!mouse.x){mouse.x=mouse.ax=W*.2;mouse.y=mouse.ay=H*.62}
+  if(!mouse.x)put(mouse,W*.2,H*.62)
 }
 /* Every cell holds one sheep and the time it walks back in. Pressing the ground pushes that time later:
    the middle of a mark latest, its edge soonest, so marks close from the outside in. */
@@ -97,11 +99,12 @@ function crawl(dt){ // side roots creep out of the trail, bend, fork and thin aw
     if(q.len<=.01||q.x<-20||q.y<-20||q.x>W+20||q.y>H+20)shoots.splice(n,1)}
 }
 function drag(p,dt){
-  const ease=1-Math.exp(-dt*15),ox=p.x,oy=p.y;p.x+=(p.ax-p.x)*ease;p.y+=(p.ay-p.y)*ease;
-  const dx=p.x-ox,dy=p.y-oy,far=hypot(dx,dy);
-  p.pace+=(far/dt-p.pace)*(1-Math.exp(-dt*(far/dt>p.pace?5:3.5))); // width swells and shrinks gently
+  const ease=1-Math.exp(-dt*15),fx=p.x,fy=p.y;p.x+=(p.ax-p.x)*ease;p.y+=(p.ay-p.y)*ease;
+  const now=hypot(p.x-fx,p.y-fy)/dt;p.pace+=(now-p.pace)*(1-Math.exp(-dt*(now>p.pace?5:3.5))); // width swells and shrinks gently
   const slow=mode==='hand'?30:3,push=Math.max(0,Math.min(1,(p.pace-slow)/1900)); // small trembles of the hand leave no mark
-  if(far<=.4||push<=0)return;
+  if(push<=0){p.lx=p.x;p.ly=p.y;return}
+  const ox=p.lx,oy=p.ly,dx=p.x-ox,dy=p.y-oy,far=hypot(dx,dy);if(far<=.4)return; // too short to mark yet: keep adding up
+  p.lx=p.x;p.ly=p.y;
   const ux=dx/far,uy=dy/far,a=Math.atan2(uy,ux),w=R*(.02+.2*push),n=Math.ceil(far/5),stay=STAY*(.3+.7*Math.sqrt(push));
   for(let i=1;i<=n;i++){const x=ox+dx*i/n,y=oy+dy*i/n;p.walked+=far/n;dot1(x,y,stay);press(x,y,w,stay,ux,uy,p.walked);
     if(push>.07&&(p.sprout-=far/n)<0){p.sprout=R*(.13+random()*.3);p.side=-p.side;
@@ -125,7 +128,7 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;step(dt);dra
 // the pointer draws only while it is pressed
 let down=false;
 const point=e=>{const r=$('stage').getBoundingClientRect();mouse.ax=e.clientX-r.left;mouse.ay=e.clientY-r.top-(e.pointerType==='mouse'?0:50);seen=clock};
-addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||e.target.closest?.('nav')||mode==='hand')return;greeting=false;down=true;point(e);mouse.x=mouse.ax;mouse.y=mouse.ay;mouse.pace=0}); // start here, without a streak from the last place
+addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||e.target.closest?.('nav')||mode==='hand')return;greeting=false;down=true;point(e);put(mouse,mouse.ax,mouse.ay)}); // start here, without a streak from the last place
 addEventListener('pointermove',e=>{if(!down||!e.isPrimary||mode==='hand')return;if(!(e.buttons&1)){down=false;return}point(e)});
 for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>down=false);
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -135,15 +138,16 @@ size();requestAnimationFrame(frame);
 /* ---- fingertip: everything runs in this tab, no frame leaves it ---- */
 const vid=$('vid'),NAMES=['thumb','index','middle','ring','pinky'],BONES=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],EDGE=.16; // the outer 16% of the picture already counts as the edge of the screen
 let lm=null,stream=null,lost=0,run=0,lastT=-1,peek=true;
-const note=t=>{$('note').hidden=!t;$('note').textContent=t||''};
+const HINT=matchMedia('(pointer:coarse)').matches?'touch and drag to dig':'click and drag to dig',note=t=>{$('note').textContent=t||HINT};note();
 
 async function get(url,label,type){
   const res=await fetch(url);if(!res.ok)throw Error(url+' '+res.status);
   const rd=res.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;note(`${label} ${(n/1e6).toFixed(1)}MB`)}
   return new Blob(parts,{type});
 }
-async function load(){
-  if(lm)return;
+let loading=null;
+const load=()=>loading??=start().catch(e=>{loading=null;throw e});
+async function start(){
   const{HandLandmarker}=await import('/digital_ant_colony/vision.js');
   const task=new Uint8Array(await(await get('/digital_ant_colony/hand.task','loading hand model','application/octet-stream')).arrayBuffer());
   await get('/digital_ant_colony/vision_wasm_internal.wasm','loading hand model','application/wasm'); // warms the cache, so the wait shows as progress
@@ -173,7 +177,7 @@ function view(p){
     for(const i of up){const t=BONES[i][3];haze(g,p[t].x*w,p[t].y*h,w*(up.length>1?.085:.12),i*1.9)}
     // close-up of the whole hand
     const xs=p.map(q=>q.x*vw),ys=p.map(q=>q.y*vh),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min(w/((x1-x0)*1.3+20),zh/((y1-y0)*1.25+20)),cw=w/k,ch=zh/k,left=(x0+x1-cw)/2,top=(y0+y1-ch)/2;
-    c.filter='grayscale(1)';c.drawImage(vid,left,top,cw,ch,0,0,w,zh);c.filter='none';c.lineJoin=c.lineCap='round';
+    c.drawImage(vid,left,top,cw,ch,0,0,w,zh);c.globalCompositeOperation='saturation';c.fillStyle='#808080';c.fillRect(0,0,w,zh);c.globalCompositeOperation='source-over';c.lineJoin=c.lineCap='round';
     const at=i=>[(X(i)-left)*k,(Y(i)-top)*k];
     for(const i of up){const b=BONES[i];c.strokeStyle='#fff';c.lineWidth=1.4;c.beginPath();b.forEach((q,n)=>c[n?'lineTo':'moveTo'](...at(q)));c.stroke();
       c.fillStyle='#fff';for(const q of b.slice(0,3)){c.beginPath();c.arc(...at(q),2.2,0,PI*2);c.fill()}
@@ -190,13 +194,13 @@ function watch(id){ // one look per camera frame
       const now=straight(res.worldLandmarks[0]),fit=v=>Math.max(0,Math.min(1,(v-EDGE)/(1-EDGE*2)));
       tips.forEach((t,i)=>{const q=p[BONES[i][3]],x=(1-fit(q.x))*W,y=fit(q.y)*H; // mirrored, like the picture
         votes[i]=now[i]===(t.on?-1:1)?votes[i]+1:0;const flip=votes[i]>=3;if(flip){t.on=!t.on;votes[i]=0}
-        if(back||(flip&&t.on)){t.x=t.ax=x;t.y=t.ay=y;t.pace=0} // a finger that just opened starts here, without a streak from its old place
+        if(back||(flip&&t.on))put(t,x,y); // a finger that just opened starts here, without a streak from its old place
         else{const d=hypot(x-t.ax,y-t.ay),k=Math.max(.16,Math.min(.8,d/110));t.ax+=(x-t.ax)*k;t.ay+=(y-t.ay)*k}})} // steady when still, direct when moving
     note(lost&&performance.now()-lost>900?'no hand in view':'open the fingers you want to draw with');
     view(p)}
   requestAnimationFrame(()=>watch(id));
 }
-function off(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;mode='mouse';lost=0;tips.forEach(t=>t.on=false);note('');$('view').hidden=true;$('peek').hidden=true;$('cam').textContent='[hand](#webcam)'}
+function off(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;mode='mouse';lost=0;tips.forEach(t=>t.on=false);note('');$('view').hidden=true;$('peek').hidden=true;$('cam').textContent='use webcam'}
 $('cam').onclick=async()=>{
   if(mode!=='mouse')return off();
   const id=++run;greeting=false;mode='load';note('allow the camera. video is never saved or sent');
@@ -204,12 +208,12 @@ $('cam').onclick=async()=>{
     if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('no camera api'),{name:'NotAllowedError'});
     const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}});
     if(id!==run){s.getTracks().forEach(t=>t.stop());return}
-    stream=s;vid.srcObject=s;$('cam').textContent='[stop](#off)';$('view').hidden=!peek;$('cap').textContent='tips: starting\n-';$('peek').hidden=false;await vid.play();
+    stream=s;vid.srcObject=s;s.getVideoTracks()[0]?.addEventListener('ended',()=>{if(stream===s){off();note('the camera was disconnected. press use webcam to try again')}});$('cam').textContent='stop';$('view').hidden=!peek;$('cap').textContent='tips: starting\n-';$('peek').hidden=false;await vid.play();
     await load();if(id!==run)return;mode='hand';watch(id);
   }catch(e){if(id!==run)return;console.error(e);off();
-    note(e.name==='NotAllowedError'?'camera is blocked. if you just allowed it, press again. otherwise open this page in a browser such as Chrome':e.name==='NotFoundError'?'no camera found':e.name==='NotReadableError'?'another app is using the camera':'could not start hand tracking. reload and try again')}
+    note(e.name==='NotAllowedError'?'camera is blocked. allow it in your browser settings. inside an app such as Instagram, open this page in Chrome or Safari':e.name==='NotFoundError'?'no camera found':e.name==='NotReadableError'?'another app is using the camera':'could not start hand tracking. reload and try again')}
 };
-$('peek').onclick=()=>{peek=!peek;$('peek').textContent=peek?'[hide cam](#hide)':'[show cam](#show)';$('view').hidden=!peek};
-addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()));
+$('peek').onclick=()=>{peek=!peek;$('peek').textContent=peek?'hide cam':'show cam';$('view').hidden=!peek};
+addEventListener('pagehide',()=>{if(mode!=='mouse')off()}); // so the back button never returns to a dead camera
 }
 </script></body></html>
