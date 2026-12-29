@@ -40,19 +40,17 @@ nav,button{font:16px/22px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Co
 nav span,nav a{padding:11px 0}nav a{color:inherit;text-decoration:none}nav a:hover{text-decoration:underline}
 button{background:none;border:0;padding:0;min-height:44px;color:var(--red);cursor:pointer}button:hover{text-decoration:underline}button:focus-visible{outline:1px dashed}
 #view{position:absolute;right:0;bottom:0;width:clamp(168px,24vw,280px);margin:0;padding:10px;background:var(--bg);pointer-events:none}
-#view div{position:relative;transform:scaleX(-1)}
-#view video,#view canvas{display:block;width:100%}
-#view video{filter:grayscale(1);background:#000;min-height:90px}
-#marks{position:absolute;inset:0;height:100%}
-#close{transform:scaleX(-1);margin-top:6px}
-#cap{font:13px/18px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace;margin-top:6px;white-space:pre}
+#view canvas{display:block;width:100%}
+#vid{position:absolute;right:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none} /* the source of the close-up; kept in the page because Safari pauses a hidden video */
+#close{transform:scaleX(-1);background:#000;aspect-ratio:1/.72}
+#cap{font:13px/18px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace;margin-top:6px;white-space:pre-wrap}
 @media(min-width:601px){main:has(#view:not([hidden])) nav{max-width:calc(100% - clamp(168px,24vw,280px))}}
 @media(max-width:600px){main:has(#view:not([hidden])) nav a{display:none}nav{padding-right:0;bottom:auto;top:0}}
 [hidden]{display:none!important}
 #probe{position:absolute;visibility:hidden}
 </style></head><body>
 <main id="stage"><pre id="field" role="img" aria-label="A screen packed with ASCII characters that part along the path of the pointer or fingertips and slowly close again"></pre><nav><button id="cam">use webcam</button><button id="peek" hidden>hide cam</button><a href="/" target="_blank" rel="noopener">by @wooramsol</a><span id="note" role="status"></span></nav>
-<figure id="view" hidden><div><video id="vid" muted playsinline></video><canvas id="marks"></canvas></div><canvas id="close"></canvas><figcaption id="cap"></figcaption></figure></main>
+<figure id="view" hidden><canvas id="close"></canvas><figcaption id="cap"></figcaption></figure><video id="vid" muted playsinline aria-hidden="true"></video></main>
 <pre id="probe" aria-hidden="true">00000000000000000000</pre>
 <script type="module">
 {
@@ -164,25 +162,21 @@ function straight(q){
     if(!i){const open=gap(4,17)/gap(3,17),bend=turn(v(2,3),v(3,4));return open>1.1&&bend>.75?1:open<1.02||bend<.55?-1:0} // the thumb folds across the palm instead of curling
     const bend=Math.min(turn(v(a,b),v(b,c)),turn(v(b,c),v(c,d))),reach=gap(0,d)/gap(0,b);return bend>.72&&reach>1.12?1:bend<.45||reach<1?-1:0});
 }
-function haze(g,x,y,r,n){ // red cloud over one fingertip
-  const puff=(u,v,q,o)=>{const c=g.createRadialGradient(u,v,0,u,v,q);c.addColorStop(0,`rgba(255,38,62,${o})`);c.addColorStop(.45,`rgba(255,38,62,${o*.5})`);c.addColorStop(1,'rgba(255,38,62,0)');g.fillStyle=c;g.fillRect(u-q,v-q,q*2,q*2)};
-  puff(x,y,r,.42);for(let i=0;i<5;i++){const a=i*1.257+n+clock*.22*(i%2?1:-1),f=r*(.5+.14*sin(clock*.8+i*2.1+n));puff(x+cos(a)*f*1.1,y+sin(a)*f*.8,r*(.6+.15*sin(clock*.6+i*1.7+n)),.2)}
-}
 function view(p){
   $('view').hidden=!stream||!peek;if($('view').hidden||!vid.videoWidth)return;
-  const d=Math.min(devicePixelRatio||1,2),m=$('marks'),z=$('close'),w=vid.clientWidth,h=vid.clientHeight,zh=Math.round(w*.72);
-  if(m.width!==Math.round(w*d)||m.height!==Math.round(h*d)){m.width=Math.round(w*d);m.height=Math.round(h*d)}if(z.width!==Math.round(w*d)||z.height!==Math.round(zh*d)){z.width=Math.round(w*d);z.height=Math.round(zh*d);z.style.height=zh+'px'}
-  const g=m.getContext('2d'),c=z.getContext('2d'),up=tips.map((t,i)=>t.on?i:-1).filter(i=>i>=0);g.setTransform(d,0,0,d,0,0);c.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);c.fillStyle='#000';c.fillRect(0,0,w,zh);
-  if(p){const vw=vid.videoWidth,vh=vid.videoHeight,X=i=>p[i].x*vw,Y=i=>p[i].y*vh;
-    for(const i of up){const t=BONES[i][3];haze(g,p[t].x*w,p[t].y*h,w*(up.length>1?.085:.12),i*1.9)}
+  const d=Math.min(devicePixelRatio||1,2),z=$('close'),w=z.clientWidth,zh=Math.round(w*.72);
+  if(z.width!==Math.round(w*d)||z.height!==Math.round(zh*d)){z.width=Math.round(w*d);z.height=Math.round(zh*d);z.style.height=zh+'px'}
+  const c=z.getContext('2d'),up=tips.map((t,i)=>t.on?i:-1).filter(i=>i>=0);c.setTransform(d,0,0,d,0,0);c.fillStyle='#000';c.fillRect(0,0,w,zh);
+  const vw=vid.videoWidth,vh=vid.videoHeight,shot=(x,y,a,b)=>{c.drawImage(vid,x,y,a,b,0,0,w,zh);c.globalCompositeOperation='saturation';c.fillStyle='#808080';c.fillRect(0,0,w,zh);c.globalCompositeOperation='source-over'};
+  if(p){const X=i=>p[i].x*vw,Y=i=>p[i].y*vh;
     // close-up of the whole hand
     const xs=p.map(q=>q.x*vw),ys=p.map(q=>q.y*vh),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min(w/((x1-x0)*1.3+20),zh/((y1-y0)*1.25+20)),cw=w/k,ch=zh/k,left=(x0+x1-cw)/2,top=(y0+y1-ch)/2;
-    c.drawImage(vid,left,top,cw,ch,0,0,w,zh);c.globalCompositeOperation='saturation';c.fillStyle='#808080';c.fillRect(0,0,w,zh);c.globalCompositeOperation='source-over';c.lineJoin=c.lineCap='round';
+    shot(left,top,cw,ch);c.lineJoin=c.lineCap='round';
     const at=i=>[(X(i)-left)*k,(Y(i)-top)*k];
     for(const i of up){const b=BONES[i];c.strokeStyle='#fff';c.lineWidth=1.4;c.beginPath();b.forEach((q,n)=>c[n?'lineTo':'moveTo'](...at(q)));c.stroke();
       c.fillStyle='#fff';for(const q of b.slice(0,3)){c.beginPath();c.arc(...at(q),2.2,0,PI*2);c.fill()}
       const[x,y]=at(b[3]);c.strokeStyle='#ff2b45';c.lineWidth=2;c.beginPath();c.arc(x,y,w*.036,0,PI*2);c.stroke();c.fillStyle='#ff2b45';c.beginPath();c.arc(x,y,2.2,0,PI*2);c.fill()}
-  }
+  }else{const k=Math.max(w/vw,zh/vh);shot((vw-w/k)/2,(vh-zh/k)/2,w/k,zh/k)} // no hand yet: the whole picture, to find your place in it
   $('cap').textContent=p?`tips: ${up.length}\n${up.map(i=>NAMES[i]).join(' ')||'-'}`:'tips: looking for a hand\n-';
 }
 function watch(id){ // one look per camera frame
