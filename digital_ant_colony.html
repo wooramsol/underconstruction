@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Ant Colony — Ramsol Jeong (정우람솔)</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3111S3TSQ5"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-3111S3TSQ5');
+  </script>
+  <script>/* show clean URLs: /page.html → /page, /index.html → / */(function(){var p=location.pathname;if(location.protocol!=="file:"&&/\.html$/.test(p)){history.replaceState(null,"",p.replace(/(^|\/)index\.html$/,"$1").replace(/\.html$/,"")+location.search+location.hash);}})();</script>
+  <meta name="description" content="Your screen is packed with ASCII characters. Dig tunnels through them with your mouse, or with your fingers through the webcam. Stop, and they fill back in. Made by Ramsol Jeong (정우람솔, wooramsol).">
+  <link rel="canonical" href="https://wooramsol.com/digital_ant_colony">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ramsol's Repository">
+  <meta property="og:url" content="https://wooramsol.com/digital_ant_colony">
+  <meta property="og:title" content="Digital Ant Colony — Ramsol Jeong">
+  <meta property="og:description" content="Your screen is packed with ASCII characters. Dig tunnels through them with your mouse, or with your fingers through the webcam. Stop, and they fill back in. Made by Ramsol Jeong (정우람솔, wooramsol).">
+  <meta property="og:image" content="https://wooramsol.com/digital_ant_colony/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#e6e6e6);--red:light-dark(#d4001f,#ff4d5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink)}
+main{position:fixed;inset:0;overflow:hidden;cursor:default;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+pre{margin:0;font:var(--f,12px)/.92  "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace}
+i{font-style:normal;font-weight:700;color:var(--red)}
+
+nav{position:absolute;left:0;bottom:0;display:flex;flex-wrap:wrap;gap:0 16px;padding:0 16px;background:var(--bg);max-width:100%;cursor:default}
+nav,button{font:16px/22px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace}
+nav span,nav a{padding:11px 0}nav a{color:inherit;text-decoration:none}nav a:hover{text-decoration:underline}
+button{background:none;border:0;padding:0;min-height:44px;color:var(--red);cursor:pointer}button:hover{text-decoration:underline}button:focus-visible{outline:1px dashed}
+#view{position:absolute;right:0;bottom:0;width:clamp(168px,24vw,280px);margin:0;padding:10px;background:var(--bg);pointer-events:none}
+#view div{position:relative;transform:scaleX(-1)}
+#view video,#view canvas{display:block;width:100%}
+#view video{filter:grayscale(1);background:#000;min-height:90px}
+#marks{position:absolute;inset:0;height:100%}
+#close{transform:scaleX(-1);margin-top:6px}
+#cap{font:13px/18px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace;margin-top:6px;white-space:pre}
+@media(min-width:601px){main:has(#view:not([hidden])) nav{max-width:calc(100% - clamp(168px,24vw,280px))}}
+@media(max-width:600px){nav{padding-right:0;bottom:auto;top:0}}
+[hidden]{display:none!important}
+#probe{position:absolute;visibility:hidden}
+</style></head><body>
+<main id="stage"><pre id="field" role="img" aria-label="A screen packed with ASCII characters that part along the path of the pointer or gaze and slowly close again"></pre><nav><button id="cam">[hand](#webcam)</button><button id="peek" hidden>[hide cam](#hide)</button><a href="/" target="_blank" rel="noopener">[by @wooramsol](/)</a><span id="note" role="status" hidden></span></nav>
+<figure id="view" hidden><div><video id="vid" muted playsinline></video><canvas id="marks"></canvas></div><canvas id="close"></canvas><figcaption id="cap"></figcaption></figure></main>
+<pre id="probe" aria-hidden="true">00000000000000000000</pre>
+<script type="module">
+{
+const $=i=>document.getElementById(i);
+let cw=8,rh=18,cols=0,rows=0,W=0,H=0,R=100,clock=0,seen=-9,mode='mouse',wide=1; // mode: mouse | load | hand
+let shut=new Float32Array(0),grain=shut,shoots=[],greeting=true;
+// a pen leaves a trail: one for the pointer, one for each fingertip. x,y is where it is, ax,ay where it is going
+const pen=()=>({x:0,y:0,ax:0,ay:0,pace:0,walked:Math.random()*900,sprout:0,side:1,on:false});
+const mouse=pen(),tips=[pen(),pen(),pen(),pen(),pen()];
+const {sin,cos,hypot,random,PI}=Math,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STAY=4.2; // seconds the middle of a fresh trail stays open
+
+/* all 94 printable characters; faint ones come up less often so the resting field has no apparent holes */
+const ALL=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)),FAINT=new Set(".,'`-_:;\"^~!|"),HTML=ALL.map(c=>c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c);
+const BAG=ALL.flatMap((c,i)=>Array(FAINT.has(c)?1:5).fill(i)),pick=()=>BAG[random()*BAG.length|0];
+const RAMP=[..."..':,;~-=+i*cxo"].map(c=>HTML[ALL.indexOf(c)]),FILL=1.7; // seconds a returning cell takes to thicken into its letter
+let glyph=new Uint8Array(0);
+function size(){
+  let p=$('probe').getBoundingClientRect();const s=$('stage').getBoundingClientRect();
+  const f=Math.max(12,Math.min(18,Math.sqrt(s.width*s.height/21000/.46)))|0;if(f!==size.f){size.f=f;document.documentElement.style.setProperty('--f',f+'px');p=$('probe').getBoundingClientRect()}
+  cw=p.width/20;rh=p.height;W=s.width;H=s.height;R=Math.max(58,Math.min(120,Math.min(W,H)*.15))*wide;
+  const c=Math.ceil(W/cw),r=Math.ceil(H/rh);
+  if(c!==cols||r!==rows){cols=c;rows=r;shut=new Float32Array(c*r).fill(-9);glyph=Uint8Array.from({length:c*r},pick);grain=Float32Array.from(shut,()=>random()*.28);shoots=[]}
+  if(!mouse.x){mouse.x=mouse.ax=W*.2;mouse.y=mouse.ay=H*.62}
+}
+/* Every cell holds one sheep and the time it walks back in. Pressing the ground pushes that time later:
+   the middle of a mark latest, its edge soonest, so marks close from the outside in. */
+function press(x,y,w,stay,dx=1,dy=0,s=0){
+  const band=s?Math.max(11,w*.6):6,m=w*1.45+band,x0=Math.max(0,Math.floor((x-m)/cw)),x1=Math.min(cols-1,Math.floor((x+m)/cw)),y0=Math.max(0,Math.floor((y-m)/rh)),y1=Math.min(rows-1,Math.floor((y+m)/rh));
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+    const px=(i+.5)*cw-x,py=(j+.5)*rh-y,left=px*dy-py*dx>0;
+    const e=s?w*(1+.16*sin(s*.043+(left?0:2.1))+.1*sin(s*.097+(left?1.3:4))):w,far=hypot(px,py),d=far/e;
+    if(far<e+band){const k=j*cols+i,t=clock+(d<1?stay*(1-d*d):-FILL*(far-e)/band)-grain[k];if(t>shut[k]){if(shut[k]<=clock&&t>clock)glyph[k]=pick();shut[k]=t}}
+  }
+}
+function dot1(x,y,stay){const i=Math.floor(x/cw),j=Math.floor(y/rh);if(i<0||j<0||i>=cols||j>=rows)return;const k=j*cols+i,t=clock+stay;if(t>shut[k]){if(shut[k]<=clock)glyph[k]=pick();shut[k]=t}}
+function shoot(x,y,a,len,w,stay,depth){if(shoots.length<420)shoots.push({x,y,a,len,all:len,w,stay,depth,v:(110+random()*110)*(.6+R/220),bend:(random()-.5)*2.4,seed:random()*9,fork:len*(.35+random()*.35)})}
+function crawl(dt){ // side roots creep out of the trail, bend, fork and thin away
+  for(let n=shoots.length-1;n>=0;n--){const q=shoots[n],left=q.len/q.all;let go=Math.min(q.len,q.v*(.3+.7*left)*dt);q.len-=go;
+    while(go>0){const d=Math.min(3,go);go-=d;q.a+=(q.bend*.011+.045*sin(q.len*.09+q.seed)+.03*sin(q.len*.23+q.seed*2))*d*.55;q.x+=cos(q.a)*d;q.y+=sin(q.a)*d;
+      const k=q.len/q.all,stay=q.stay*(.28+.72*k);dot1(q.x,q.y,stay);if(q.w*k>3.5)press(q.x,q.y,q.w*k,stay)}
+    if(q.depth&&q.len<q.fork){q.fork=-1;const t=random()<.5?1:-1;shoot(q.x,q.y,q.a+t*(.5+random()*.5),q.len*(.7+random()*.5),q.w*.6,q.stay*.75,q.depth-1)}
+    if(q.len<=.01||q.x<-20||q.y<-20||q.x>W+20||q.y>H+20)shoots.splice(n,1)}
+}
+function drag(p,dt){
+  const ease=1-Math.exp(-dt*15),ox=p.x,oy=p.y;p.x+=(p.ax-p.x)*ease;p.y+=(p.ay-p.y)*ease;
+  const dx=p.x-ox,dy=p.y-oy,far=hypot(dx,dy);
+  p.pace+=(far/dt-p.pace)*(1-Math.exp(-dt*(far/dt>p.pace?5:3.5))); // width swells and shrinks gently
+  const slow=mode==='hand'?30:3,push=Math.max(0,Math.min(1,(p.pace-slow)/1900)); // small trembles of the hand leave no mark
+  if(far<=.4||push<=0)return;
+  const ux=dx/far,uy=dy/far,a=Math.atan2(uy,ux),w=R*(.02+.2*push),n=Math.ceil(far/5),stay=STAY*(.3+.7*Math.sqrt(push));
+  for(let i=1;i<=n;i++){const x=ox+dx*i/n,y=oy+dy*i/n;p.walked+=far/n;dot1(x,y,stay);press(x,y,w,stay,ux,uy,p.walked);
+    if(push>.07&&(p.sprout-=far/n)<0){p.sprout=R*(.13+random()*.3);p.side=-p.side;
+      shoot(x,y,a+p.side*(.75+random()*.75)+(random()<.12?p.side:0),w+R*(.25+random()*1.35)*(.1+.9*push),R*(.025+.035*push),STAY*(.75+random()*.25),2)}}
+}
+function step(dt){
+  clock+=dt;
+  if(greeting&&mode==='mouse'){const k=clock/2.8;if(k<1&&!calm){const e=k*k*(3-2*k);mouse.ax=W*(.2+.6*e);mouse.ay=H*(.62-.24*e+.13*sin(e*7))}else greeting=false} // one pass on opening, to show the idea
+  if(mode==='hand'){for(const t of tips)if(t.on)drag(t,dt)}else drag(mouse,dt);
+  crawl(dt);
+}
+const open=k=>{const age=clock-shut[k];return age<0?' ':age<FILL?RAMP[age/FILL*RAMP.length|0]:HTML[glyph[k]]};
+let was='';
+function draw(){
+  let out='';
+  for(let j=0,k=0;j<rows;j++){for(let i=0;i<cols;i++,k++)out+=open(k);out+='\n'}
+  if(out!==was)$('field').innerHTML=was=out;
+}
+let last=0;
+function frame(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;step(dt);draw();requestAnimationFrame(frame)}
+// the pointer draws only while it is pressed
+let down=false;
+const point=e=>{const r=$('stage').getBoundingClientRect();mouse.ax=e.clientX-r.left;mouse.ay=e.clientY-r.top-(e.pointerType==='mouse'?0:50);seen=clock};
+addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||e.target.closest?.('nav')||mode==='hand')return;greeting=false;down=true;point(e);mouse.x=mouse.ax;mouse.y=mouse.ay;mouse.pace=0}); // start here, without a streak from the last place
+addEventListener('pointermove',e=>{if(!down||!e.isPrimary||mode==='hand')return;if(!(e.buttons&1)){down=false;return}point(e)});
+for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>down=false);
+addEventListener('contextmenu',e=>e.preventDefault());
+const ro=new ResizeObserver(size);ro.observe($('stage'));ro.observe($('probe'));
+size();requestAnimationFrame(frame);
+
+/* ---- fingertip: everything runs in this tab, no frame leaves it ---- */
+const vid=$('vid'),NAMES=['thumb','index','middle','ring','pinky'],BONES=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],EDGE=.16; // the outer 16% of the picture already counts as the edge of the screen
+let lm=null,stream=null,lost=0,run=0,lastT=-1,peek=true;
+const note=t=>{$('note').hidden=!t;$('note').textContent=t||''};
+
+async function get(url,label,type){
+  const res=await fetch(url);if(!res.ok)throw Error(url+' '+res.status);
+  const rd=res.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;note(`${label} ${(n/1e6).toFixed(1)}MB`)}
+  return new Blob(parts,{type});
+}
+async function load(){
+  if(lm)return;
+  const{HandLandmarker}=await import('/digital_ant_colony/vision.js');
+  const task=new Uint8Array(await(await get('/digital_ant_colony/hand.task','loading hand model','application/octet-stream')).arrayBuffer());
+  await get('/digital_ant_colony/vision_wasm_internal.wasm','loading hand model','application/wasm'); // warms the cache, so the wait shows as progress
+  note('starting hand model');
+  const at=f=>new URL('/digital_ant_colony/'+f,location.origin).href;
+  lm=await HandLandmarker.createFromOptions({wasmLoaderPath:at('vision_wasm_internal.js'),wasmBinaryPath:at('vision_wasm_internal.wasm')},{baseOptions:{modelAssetBuffer:task,delegate:'CPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.5,minTrackingConfidence:.5});
+}
+/* which fingers are straight, judged in 3D so a tilted hand still counts right.
+   Two thresholds and a short wait keep a half-bent finger from flickering on and off. */
+const votes=[0,0,0,0,0];
+function straight(q){
+  const v=(a,b)=>[q[b].x-q[a].x,q[b].y-q[a].y,q[b].z-q[a].z],len=a=>hypot(...a)||1e-6,turn=(a,b)=>(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/len(a)/len(b),gap=(a,b)=>len(v(a,b));
+  return BONES.map(([a,b,c,d],i)=>{
+    if(!i){const open=gap(4,17)/gap(3,17),bend=turn(v(2,3),v(3,4));return open>1.1&&bend>.75?1:open<1.02||bend<.55?-1:0} // the thumb folds across the palm instead of curling
+    const bend=Math.min(turn(v(a,b),v(b,c)),turn(v(b,c),v(c,d))),reach=gap(0,d)/gap(0,b);return bend>.72&&reach>1.12?1:bend<.45||reach<1?-1:0});
+}
+function haze(g,x,y,r,n){ // red cloud over one fingertip
+  const puff=(u,v,q,o)=>{const c=g.createRadialGradient(u,v,0,u,v,q);c.addColorStop(0,`rgba(255,38,62,${o})`);c.addColorStop(.45,`rgba(255,38,62,${o*.5})`);c.addColorStop(1,'rgba(255,38,62,0)');g.fillStyle=c;g.fillRect(u-q,v-q,q*2,q*2)};
+  puff(x,y,r,.42);for(let i=0;i<5;i++){const a=i*1.257+n+clock*.22*(i%2?1:-1),f=r*(.5+.14*sin(clock*.8+i*2.1+n));puff(x+cos(a)*f*1.1,y+sin(a)*f*.8,r*(.6+.15*sin(clock*.6+i*1.7+n)),.2)}
+}
+function view(p){
+  $('view').hidden=!stream||!peek;if($('view').hidden||!vid.videoWidth)return;
+  const d=Math.min(devicePixelRatio||1,2),m=$('marks'),z=$('close'),w=vid.clientWidth,h=vid.clientHeight,zh=Math.round(w*.72);
+  if(m.width!==Math.round(w*d)||m.height!==Math.round(h*d)){m.width=Math.round(w*d);m.height=Math.round(h*d)}if(z.width!==Math.round(w*d)||z.height!==Math.round(zh*d)){z.width=Math.round(w*d);z.height=Math.round(zh*d);z.style.height=zh+'px'}
+  const g=m.getContext('2d'),c=z.getContext('2d'),up=tips.map((t,i)=>t.on?i:-1).filter(i=>i>=0);g.setTransform(d,0,0,d,0,0);c.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);c.fillStyle='#000';c.fillRect(0,0,w,zh);
+  if(p){const vw=vid.videoWidth,vh=vid.videoHeight,X=i=>p[i].x*vw,Y=i=>p[i].y*vh;
+    for(const i of up){const t=BONES[i][3];haze(g,p[t].x*w,p[t].y*h,w*(up.length>1?.085:.12),i*1.9)}
+    // close-up of the whole hand
+    const xs=p.map(q=>q.x*vw),ys=p.map(q=>q.y*vh),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min(w/((x1-x0)*1.3+20),zh/((y1-y0)*1.25+20)),cw=w/k,ch=zh/k,left=(x0+x1-cw)/2,top=(y0+y1-ch)/2;
+    c.filter='grayscale(1)';c.drawImage(vid,left,top,cw,ch,0,0,w,zh);c.filter='none';c.lineJoin=c.lineCap='round';
+    const at=i=>[(X(i)-left)*k,(Y(i)-top)*k];
+    for(const i of up){const b=BONES[i];c.strokeStyle='#fff';c.lineWidth=1.4;c.beginPath();b.forEach((q,n)=>c[n?'lineTo':'moveTo'](...at(q)));c.stroke();
+      c.fillStyle='#fff';for(const q of b.slice(0,3)){c.beginPath();c.arc(...at(q),2.2,0,PI*2);c.fill()}
+      const[x,y]=at(b[3]);c.strokeStyle='#ff2b45';c.lineWidth=2;c.beginPath();c.arc(x,y,w*.036,0,PI*2);c.stroke();c.fillStyle='#ff2b45';c.beginPath();c.arc(x,y,2.2,0,PI*2);c.fill()}
+  }
+  $('cap').textContent=p?`tips: ${up.length}\n${up.map(i=>NAMES[i]).join(' ')||'-'}`:'tips: looking for a hand\n-';
+}
+function watch(id){ // one look per camera frame
+  if(id!==run)return;
+  if(vid.readyState>=2&&vid.currentTime!==lastT){lastT=vid.currentTime;
+    const res=lm.detectForVideo(vid,performance.now()),p=res.landmarks?.[0]||null,back=lost&&performance.now()-lost>250;
+    if(!p){if(!lost)lost=performance.now();if(performance.now()-lost>250)for(let i=0;i<5;i++){tips[i].on=false;votes[i]=0}}
+    else{lost=0;
+      const now=straight(res.worldLandmarks[0]),fit=v=>Math.max(0,Math.min(1,(v-EDGE)/(1-EDGE*2)));
+      tips.forEach((t,i)=>{const q=p[BONES[i][3]],x=(1-fit(q.x))*W,y=fit(q.y)*H; // mirrored, like the picture
+        votes[i]=now[i]===(t.on?-1:1)?votes[i]+1:0;const flip=votes[i]>=3;if(flip){t.on=!t.on;votes[i]=0}
+        if(back||(flip&&t.on)){t.x=t.ax=x;t.y=t.ay=y;t.pace=0} // a finger that just opened starts here, without a streak from its old place
+        else{const d=hypot(x-t.ax,y-t.ay),k=Math.max(.16,Math.min(.8,d/110));t.ax+=(x-t.ax)*k;t.ay+=(y-t.ay)*k}})} // steady when still, direct when moving
+    note(lost&&performance.now()-lost>900?'no hand in view':'open the fingers you want to draw with');
+    view(p)}
+  requestAnimationFrame(()=>watch(id));
+}
+function off(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;mode='mouse';lost=0;tips.forEach(t=>t.on=false);note('');$('view').hidden=true;$('peek').hidden=true;$('cam').textContent='[hand](#webcam)'}
+$('cam').onclick=async()=>{
+  if(mode!=='mouse')return off();
+  const id=++run;greeting=false;mode='load';note('allow the camera. video is never saved or sent');
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('no camera api'),{name:'NotAllowedError'});
+    const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}});
+    if(id!==run){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;vid.srcObject=s;$('cam').textContent='[stop](#off)';$('view').hidden=!peek;$('cap').textContent='tips: starting\n-';$('peek').hidden=false;await vid.play();
+    await load();if(id!==run)return;mode='hand';watch(id);
+  }catch(e){if(id!==run)return;console.error(e);off();
+    note(e.name==='NotAllowedError'?'camera is blocked. if you just allowed it, press again. otherwise open this page in a browser such as Chrome':e.name==='NotFoundError'?'no camera found':e.name==='NotReadableError'?'another app is using the camera':'could not start hand tracking. reload and try again')}
+};
+$('peek').onclick=()=>{peek=!peek;$('peek').textContent=peek?'[hide cam](#hide)':'[show cam](#show)';$('view').hidden=!peek};
+addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()));
+}
+</script></body></html>
