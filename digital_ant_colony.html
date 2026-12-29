@@ -35,17 +35,17 @@ main{position:fixed;inset:0;overflow:hidden;cursor:default;touch-action:none;use
 pre{margin:0;font:var(--f,12px)/.92  "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace}
 i{font-style:normal;font-weight:700;color:var(--red)}
 
-nav{position:absolute;left:0;bottom:0;display:flex;flex-wrap:wrap;gap:0 16px;padding:0 16px;background:var(--bg);max-width:100%;cursor:default}
-nav,button{font:16px/22px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace}
-nav span,nav a{padding:11px 0}nav a{color:inherit;text-decoration:none}nav a:hover{text-decoration:underline}
-button{background:none;border:0;padding:0;min-height:44px;color:var(--red);cursor:pointer}button:hover{text-decoration:underline}button:focus-visible{outline:1px dashed}
-#view{position:absolute;right:0;bottom:0;width:clamp(168px,24vw,280px);margin:0;padding:10px;background:var(--bg);pointer-events:none}
-#view canvas{display:block;width:100%}
+nav{position:absolute;left:0;bottom:0;display:flex;gap:16px;height:32px;padding:0 14px;background:var(--bg);white-space:nowrap;max-width:100%;overflow:hidden;cursor:default}
+nav,button,#cap{font:16px/32px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace}
+nav a{color:inherit;text-decoration:none}nav a:hover,button:hover{text-decoration:underline}
+button{background:none;border:0;padding:0;color:var(--red);cursor:pointer}button:focus-visible{outline:1px dashed}
+#view{position:absolute;right:0;bottom:0;width:clamp(148px,22vw,260px);margin:0;padding:8px 8px 0;background:var(--bg);pointer-events:none}
 #vid{position:absolute;right:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none} /* the source of the close-up; kept in the page because Safari pauses a hidden video */
-#close{transform:scaleX(-1);background:#000;aspect-ratio:1/.72}
-#cap{font:13px/18px "Nanum Gothic Coding","D2Coding",ui-monospace,Menlo,Consolas,monospace;margin-top:6px;white-space:pre-wrap}
-@media(min-width:601px){main:has(#view:not([hidden])) nav{max-width:calc(100% - clamp(168px,24vw,280px))}}
-@media(max-width:600px){main:has(#view:not([hidden])) nav a{display:none}nav{padding-right:0;bottom:auto;top:0}}
+#close{display:block;width:100%;transform:scaleX(-1);background:#000;aspect-ratio:1/.72}
+#cap{font-size:13px;line-height:26px;white-space:nowrap;overflow:hidden}
+@media(max-width:600px){nav{bottom:auto;top:0;height:26px;gap:12px;padding:0 10px}nav,button{font-size:min(13px,3.3vw);line-height:26px}
+#view{padding:5px 5px 0}#cap{font-size:12px;line-height:20px}.busy a{display:none}
+nav{overflow:visible}nav button{position:relative}nav button::after{content:'';position:absolute;inset:-4px -6px -18px}} /* everything on one thin line, so the text covers as little as possible; the buttons still take a full fingertip */
 [hidden]{display:none!important}
 #probe{position:absolute;visibility:hidden}
 </style></head><body>
@@ -134,22 +134,26 @@ const ro=new ResizeObserver(size);ro.observe($('stage'));ro.observe($('probe'));
 size();requestAnimationFrame(frame);
 
 /* ---- fingertip: everything runs in this tab, no frame leaves it ---- */
-const vid=$('vid'),NAMES=['thumb','index','middle','ring','pinky'],BONES=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],EDGE=.16; // the outer 16% of the picture already counts as the edge of the screen
+const vid=$('vid'),BONES=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],EDGE=.16; // the outer 16% of the picture already counts as the edge of the screen
 let lm=null,stream=null,lost=0,run=0,lastT=-1,peek=true;
-const HINT=matchMedia('(pointer:coarse)').matches?'touch and drag to dig':'click and drag to dig',note=t=>{$('note').textContent=t||HINT};note();
+const TOUCH=matchMedia('(pointer:coarse)').matches,HINT=TOUCH?'touch and drag to dig':'click and drag to dig';
+let msg='';
+function note(t){msg=t||HINT;const cam=!!stream&&peek;$('note').textContent=cam?'':msg;$('cap').textContent=cam?msg:'';document.querySelector('nav').classList.toggle('busy',!cam&&msg!==HINT)} // under the camera while it shows, otherwise in the bar
+note();
 
+let got0=0;
 async function get(url,label,type){
   const res=await fetch(url);if(!res.ok)throw Error(url+' '+res.status);
-  const rd=res.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;note(`${label} ${(n/1e6).toFixed(1)}MB`)}
+  const rd=res.body.getReader(),parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);note(`${label} ${((got0+=value.length)/1e6).toFixed(1)}MB`)}
   return new Blob(parts,{type});
 }
 let loading=null;
 const load=()=>loading??=start().catch(e=>{loading=null;throw e});
-async function start(){
+async function start(){got0=0;
   const{HandLandmarker}=await import('/digital_ant_colony/vision.js');
-  const task=new Uint8Array(await(await get('/digital_ant_colony/hand.task','loading hand model','application/octet-stream')).arrayBuffer());
-  await get('/digital_ant_colony/vision_wasm_internal.wasm','loading hand model','application/wasm'); // warms the cache, so the wait shows as progress
-  note('starting hand model');
+  const task=new Uint8Array(await(await get('/digital_ant_colony/hand.task','loading','application/octet-stream')).arrayBuffer());
+  await get('/digital_ant_colony/vision_wasm_internal.wasm','loading','application/wasm'); // warms the cache, so the wait shows as progress
+  note('starting');
   const at=f=>new URL('/digital_ant_colony/'+f,location.origin).href;
   lm=await HandLandmarker.createFromOptions({wasmLoaderPath:at('vision_wasm_internal.js'),wasmBinaryPath:at('vision_wasm_internal.wasm')},{baseOptions:{modelAssetBuffer:task,delegate:'CPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.5,minTrackingConfidence:.5});
 }
@@ -177,7 +181,6 @@ function view(p){
       c.fillStyle='#fff';for(const q of b.slice(0,3)){c.beginPath();c.arc(...at(q),2.2,0,PI*2);c.fill()}
       const[x,y]=at(b[3]);c.strokeStyle='#ff2b45';c.lineWidth=2;c.beginPath();c.arc(x,y,w*.036,0,PI*2);c.stroke();c.fillStyle='#ff2b45';c.beginPath();c.arc(x,y,2.2,0,PI*2);c.fill()}
   }else{const k=Math.max(w/vw,zh/vh);shot((vw-w/k)/2,(vh-zh/k)/2,w/k,zh/k)} // no hand yet: the whole picture, to find your place in it
-  $('cap').textContent=p?`tips: ${up.length}\n${up.map(i=>NAMES[i]).join(' ')||'-'}`:'tips: looking for a hand\n-';
 }
 function watch(id){ // one look per camera frame
   if(id!==run)return;
@@ -190,24 +193,24 @@ function watch(id){ // one look per camera frame
         votes[i]=now[i]===(t.on?-1:1)?votes[i]+1:0;const flip=votes[i]>=3;if(flip){t.on=!t.on;votes[i]=0}
         if(back||(flip&&t.on))put(t,x,y); // a finger that just opened starts here, without a streak from its old place
         else{const d=hypot(x-t.ax,y-t.ay),k=Math.max(.16,Math.min(.8,d/110));t.ax+=(x-t.ax)*k;t.ay+=(y-t.ay)*k}})} // steady when still, direct when moving
-    note(lost&&performance.now()-lost>900?'no hand in view':'open the fingers you want to draw with');
+    note(lost&&performance.now()-lost>900?'no hand in view':'open fingers to dig');
     view(p)}
   requestAnimationFrame(()=>watch(id));
 }
 function off(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;mode='mouse';lost=0;tips.forEach(t=>t.on=false);note('');$('view').hidden=true;$('peek').hidden=true;$('cam').textContent='use webcam'}
 $('cam').onclick=async()=>{
   if(mode!=='mouse')return off();
-  const id=++run;greeting=false;mode='load';note('allow the camera. video is never saved or sent');
+  const id=++run;greeting=false;mode='load';note('allow camera. never saved or sent');
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('no camera api'),{name:'NotAllowedError'});
     const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}});
     if(id!==run){s.getTracks().forEach(t=>t.stop());return}
-    stream=s;vid.srcObject=s;s.getVideoTracks()[0]?.addEventListener('ended',()=>{if(stream===s){off();note('the camera was disconnected. press use webcam to try again')}});$('cam').textContent='stop';$('view').hidden=!peek;$('cap').textContent='tips: starting\n-';$('peek').hidden=false;await vid.play();
+    stream=s;vid.srcObject=s;s.getVideoTracks()[0]?.addEventListener('ended',()=>{if(stream===s){off();note('camera disconnected. try again')}});$('cam').textContent='stop';$('view').hidden=!peek;$('peek').hidden=false;await vid.play();
     await load();if(id!==run)return;mode='hand';watch(id);
   }catch(e){if(id!==run)return;console.error(e);off();
-    note(e.name==='NotAllowedError'?'camera is blocked. allow it in your browser settings. inside an app such as Instagram, open this page in Chrome or Safari':e.name==='NotFoundError'?'no camera found':e.name==='NotReadableError'?'another app is using the camera':'could not start hand tracking. reload and try again')}
+    note(e.name==='NotAllowedError'?TOUCH?'camera blocked. try Safari or Chrome':'camera blocked. allow it in browser settings':e.name==='NotFoundError'?'no camera found':e.name==='NotReadableError'?'another app is using the camera':'could not start. reload and try again')}
 };
-$('peek').onclick=()=>{peek=!peek;$('peek').textContent=peek?'hide cam':'show cam';$('view').hidden=!peek};
+$('peek').onclick=()=>{peek=!peek;$('peek').textContent=peek?'hide cam':'show cam';$('view').hidden=!peek;note(msg)};
 addEventListener('pagehide',()=>{if(mode!=='mouse')off()}); // so the back button never returns to a dead camera
 }
 </script></body></html>
