@@ -30,12 +30,15 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-ac
 canvas{cursor:grab;display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas.held{cursor:grabbing}
 p{position:fixed;inset:auto 16px 16px;margin:0;font:16px/1.5 system-ui,sans-serif;color:#2b1d10;background:#f4e9d8;padding:10px 14px;border-radius:8px}
-#by{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));padding:3px 8px;border-radius:9px;font:12px/1.4 system-ui,sans-serif;color:#3a2917;background:rgba(244,233,216,.82);text-decoration:none;transition:opacity .5s}
-#by.off{opacity:0;pointer-events:none}
+#by{position:fixed;left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;pointer-events:none;transition:opacity .5s}
+#by a{pointer-events:auto;padding:7px 10px;border-radius:10px;font:13px/1.4 system-ui,sans-serif;color:#3a2917;background:rgba(244,233,216,.86);text-decoration:none}
+#by a:hover{text-decoration:underline}#by a:focus-visible{outline:3px solid #2b1d10}
+@media(max-width:430px){#by a{font-size:12px;padding:8px}}
+#by.off{opacity:0}#by.off a{pointer-events:none}
 [hidden]{display:none}
 </style></head><body>
 <canvas id="cv" role="img" aria-label="Curly cream sheep's wool filling the screen; it is combed over wherever you press and stroke"></canvas>
-<a id="by" href="https://freesound.org/s/119161/" target="_blank" rel="noopener">sheep: reinsamba, CC BY</a>
+<div id="by"><a href="https://wooramsol.com/">created by wooramsol</a><a href="https://freesound.org/s/119161/" target="_blank" rel="noopener">sheep sound: reinsamba, CC BY</a></div>
 <p id="no" hidden>This piece needs WebGL 2, which this browser does not offer.</p>
 <script>
 {
