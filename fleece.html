@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pet Sheep — Ramsol Jeong (정우람솔)</title>
+<title>Wanna pet some sheep? — Ramsol Jeong (정우람솔)</title>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3111S3TSQ5"></script>
   <script>
@@ -12,15 +12,15 @@
     gtag('config', 'G-3111S3TSQ5');
   </script>
   <script>/* show clean URLs: /page.html → /page, /index.html → / */(function(){var p=location.pathname;if(location.protocol!=="file:"&&/\.html$/.test(p)){history.replaceState(null,"",p.replace(/(^|\/)index\.html$/,"$1").replace(/\.html$/,"")+location.search+location.hash);}})();</script>
-  <meta name="description" content="Wanna pet some wool? Press and stroke the screen: the curls open, lie flat, then curl back up. Every strand is made with code. Made by Ramsol Jeong (정우람솔, wooramsol).">
+  <meta name="description" content="Press and stroke the screen: the curls open, lie flat, then curl back up. Every strand is made with code. Made by Ramsol Jeong (정우람솔, wooramsol).">
   <link rel="canonical" href="https://wooramsol.com/fleece">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ramsol's Repository">
   <meta property="og:url" content="https://wooramsol.com/fleece">
-  <meta property="og:title" content="Pet Sheep — Ramsol Jeong">
-  <meta property="og:description" content="Wanna pet some wool? Press and stroke the screen: the curls open, lie flat, then curl back up. Every strand is made with code. Made by Ramsol Jeong (정우람솔, wooramsol).">
+  <meta property="og:title" content="Wanna pet some sheep? — Ramsol Jeong">
+  <meta property="og:description" content="Press and stroke the screen: the curls open, lie flat, then curl back up. Every strand is made with code. Made by Ramsol Jeong (정우람솔, wooramsol).">
   <meta property="og:image" content="https://wooramsol.com/fleece/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -76,7 +76,7 @@ function strands(){
 /* ---- the field ---- */
 let W=0,H=0,dpr=1,n=0,S=50,still,live,shove,st,sownW=0,sownH=0,age=0,touched=-9,lively=true; // still: x y size kind shade tint turn wave | live: lean x, lean y, angle
 function sow(){
-  seed=42;S=max(15,min(19,sqrt(W*H)/60))*(big?1.5:1);const locks=[],m=S*1.2;
+  seed=42;S=max(max(15,min(19,sqrt(W*H)/60))*(big?1.5:1),sqrt(W*H/4700));const locks=[],m=S*1.2;
   for(const[layer,gap,size,shade]of[[0,.62,1.3,.74],[1,.6,1.08,.86],[2,.74,.96,1.06],[3,1.75,1.15,1]])
     for(let y=-m;y<H+m;y+=S*gap*.9)for(let x=-m;x<W+m;x+=S*gap){
       const px=x+rnd(-.45,.45)*S*gap,py=y+rnd(-.45,.45)*S*gap,hill=noise(px/S*.42,py/S*.42)*.65+noise(px/S*1.1+9,py/S*1.1)*.35;
@@ -88,7 +88,7 @@ function sow(){
 }
 /* a stroke from a to b lays the locks along it at once; they stay down a while, then curl up again */
 function stroke(ax,ay,bx,by,wide=1){
-  const dx=bx-ax,dy=by-ay,d=hypot(dx,dy);if(d<.01)return;touched=clock;lively=true;const ux=dx/d,uy=dy/d,rad=max(9,S*.62)*wide,rim=rad+S*.7,far=rim+S*.1,most=S*.85,go=min(1,d/(S*.18));
+  const dx=bx-ax,dy=by-ay,d=hypot(dx,dy);if(d<.01)return;touched=clock;lively=true;stir();const ux=dx/d,uy=dy/d,rad=max(9,S*.62)*wide,rim=rad+S*.7,far=rim+S*.1,most=S*.85,go=min(1,d/(S*.18));
   for(let i=0,j=0;i<n;i++,j+=8){
     if(st[j+3])continue; // the undercoat stays put, so there is always wool beneath
     const z=i*2,ox=st[j]+shove[z]-ax,oy=st[j+1]+shove[z+1]-ay,o=ox*ux+oy*uy;if(o<-far||o>d+far)continue;
@@ -99,7 +99,7 @@ function stroke(ax,ay,bx,by,wide=1){
     const f=min(1,(1-c*c/(rad*rad))*3.2)*go;let sx=st[j+4]*(1-f)+ux*f,sy=st[j+5]*(1-f)+uy*f;const l=hypot(sx,sy);if(l>.95){sx*=.95/l;sy*=.95/l}st[j+4]=sx;st[j+5]=sy;st[j+2]=age;
   }
 }
-const STAY=1.6,CURL=1.3; // seconds a combed lock lies still, and how gently it then curls up
+const STAY=1.6,CURL=.8; // seconds a combed lock lies still, and how gently it then curls up
 /* the screen in small squares: which of them hold wool that has moved. 2 under the hand, 1 curling up again */
 let cell=32,cols=0,lines=0,dirty=new Uint8Array(0),any=0;
 function span(i){ // the squares a lock can reach just now
@@ -118,7 +118,7 @@ function settle(dt){
     live[k]+=a;live[k+1]+=b;live[k+4]+=c;live[k+5]+=g;
     // a combed lock swings round to lie along the stroke; as it curls up it finds its own direction again
     const l=min(1,hypot(live[k],live[k+1])),pull=min(1,max(0,l-.12)*2.5);let d=l>.001?Math.atan2(live[k],-live[k+1])-live[k+2]:0;d-=TAU*Math.round(d/TAU);let e=st[j+6]-live[k+2];e-=TAU*Math.round(e/TAU);
-    const h=d*pull*quick+e*min(1,(1-min(1,l*2.4))*2.2*dt);live[k+2]+=h;
+    const h=d*pull*quick+e*min(1,(1-min(1,l*2.4))*3.6*dt);live[k+2]+=h;
     if(abs(a)+abs(b)+abs(h)>.0012||abs(c)+abs(g)>.02)mark(i,back?1:2);
   }
 }
@@ -204,7 +204,7 @@ function paint(share,k){ // share: how many turns the slow squares are split ove
 }
 const whole=()=>{if(n&&!gl.isContextLost()){keep();dirty.fill(2);paint(1,0)}};
 function fit(){
-  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=min(devicePixelRatio||1,1.75),same=w===W&&h===H&&d===dpr;if(same)return;
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=min(devicePixelRatio||1,1.75,max(1,sqrt(8e6/(w*h)))),same=w===W&&h===H&&d===dpr;if(same)return;
   dpr=d;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);W=w;H=h;cell=Math.round(32*dpr)/dpr;cols=Math.ceil(w/cell);lines=Math.ceil(h/cell);dirty=new Uint8Array(cols*lines);
   if(w!==sownW||h>sownH){sow();if(!gl.isContextLost())fill()} // a phone's address bar sliding away must not shuffle the wool
   whole(); // at once, so the page never flashes empty
@@ -251,16 +251,19 @@ cv.addEventListener('pointerup',gone);cv.addEventListener('contextmenu',e=>e.pre
 for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}); // keep the page from scrolling, zooming or being pulled down mid-stroke
 addEventListener('blur',()=>{hands.clear();cv.classList.remove('held')});
 
+// with nothing moving the page stops asking for frames altogether, and a touch starts it again
+let awake=false;const stir=()=>{if(!awake){awake=true;last=performance.now();requestAnimationFrame(frame)}};
 function frame(now){
-  requestAnimationFrame(frame);const raw=(now-last)/1000||.016,dt=min(.04,raw);last=now;clock+=dt;if(!n||gl.isContextLost())return;
+  const raw=max(0,now-last)/1000||.016,dt=min(.04,raw);last=now;clock+=dt;if(!n||gl.isContextLost()){requestAnimationFrame(frame);return}
   if(hello<1.5&&!calm&&clock>.6){const g=k=>{const e=k*k*(3-2*k);return[W*(.1+.8*e),H*(.6-.22*e+.1*sin(e*6.5))]},a=g(min(1,hello/1.5));hello+=dt;const b=g(min(1,hello/1.5));stroke(...a,...b)} // one stroke on opening, to show what it does
   settle(dt);by.classList.toggle('off',clock-touched<2.5);
   if(drew&&raw<.3){busy+=raw;if(++frames===16){const m=busy/16;every=m>.022?min(4,every+1):m<.018?max(2,every-1):every;busy=frames=0}}
   drew=any>0;if(drew)paint(every,turn=(turn+1)%every); // curling is slow enough for its squares to take turns, more of them on a slow machine; the stroke itself never waits
+  if(lively||any||hands.size||!calm&&hello<1.5||clock-touched<3)requestAnimationFrame(frame);else{awake=false;drew=false}
 }
 if(boot()){
-  const ro=new ResizeObserver(fit);ro.observe(cv);fit();requestAnimationFrame(frame);
-  cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{boot();fill();whole()});
+  const ro=new ResizeObserver(fit);ro.observe(cv);fit();stir();
+  cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{boot();fill();whole();stir()});
 }
 }
 </script></body></html>
