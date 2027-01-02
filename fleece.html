@@ -43,7 +43,7 @@ p{position:fixed;inset:auto 16px 16px;margin:0;font:16px/1.5 system-ui,sans-seri
 <script>
 {
 const cv=document.getElementById('cv'),{sin,cos,hypot,PI,sqrt,min,max,floor,abs,exp}=Math,TAU=PI*2;
-const big=matchMedia('(hover:hover) and (pointer:fine)').matches; // with a mouse, at a desk: the wool is twice the size
+const big=matchMedia('(hover:hover) and (pointer:fine)').matches; // with a mouse, at a desk: the wool is half as big again
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let seed=7;const rnd=(a=1,b)=>{seed=(seed*1664525+1013904223)>>>0;const r=seed/4294967296;return b===undefined?r*a:a+r*(b-a)};
 const noise=(()=>{const h=(x,y)=>{const n=sin(x*127.1+y*311.7)*43758.5453;return n-floor(n)};return(x,y)=>{const i=floor(x),j=floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}})();
@@ -76,7 +76,7 @@ function strands(){
 /* ---- the field ---- */
 let W=0,H=0,dpr=1,n=0,S=50,still,live,shove,st,sownW=0,sownH=0,age=0,touched=-9,lively=true; // still: x y size kind shade tint turn wave | live: lean x, lean y, angle
 function sow(){
-  seed=42;S=max(15,min(19,sqrt(W*H)/60))*(big?2:1);const locks=[],m=S*1.2;
+  seed=42;S=max(15,min(19,sqrt(W*H)/60))*(big?1.5:1);const locks=[],m=S*1.2;
   for(const[layer,gap,size,shade]of[[0,.62,1.3,.74],[1,.6,1.08,.86],[2,.74,.96,1.06],[3,1.75,1.15,1]])
     for(let y=-m;y<H+m;y+=S*gap*.9)for(let x=-m;x<W+m;x+=S*gap){
       const px=x+rnd(-.45,.45)*S*gap,py=y+rnd(-.45,.45)*S*gap,hill=noise(px/S*.42,py/S*.42)*.65+noise(px/S*1.1+9,py/S*1.1)*.35;
@@ -125,7 +125,7 @@ function settle(dt){
 
 /* ---- drawing ---- */
 let gl,pr,U,vao,count;
-const SEG=big?18:12,PLY=3; // each lock is three thin strands sharing one root and one spring, each curling in its own way
+const SEG=big?16:12,PLY=3; // each lock is three thin strands sharing one root and one spring, each curling in its own way
 
 const VS=`#version 300 es
 layout(location=0)in vec3 q;layout(location=1)in float who;uniform highp sampler2D still,live;
@@ -238,18 +238,14 @@ document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.s
 const by=document.getElementById('by');
 let last=0,clock=0,hello=0,busy=0,frames=0,turn=0,every=2,drew=false;
 const hands=new Map(); // one entry per finger, so several can comb at once
-const spot=q=>{const r=cv.getBoundingClientRect();return[q.clientX-r.left,q.clientY-r.top]},pace=new Map(); // how fast each mouse is going, smoothed
-const finger=(e,d=0,at=0)=>{ // how broad the stroke is: a fingertip always the same, a mouse narrow when slow and broad when fast
-  if(e.pointerType==='touch')return 1.4;
-  let q=pace.get(e.pointerId);if(!q||!d){if(!q)pace.set(e.pointerId,q={v:0,at});return .65+2.7*(1-exp(-q.v/2.2))}
-  const ms=max(1,min(100,at-q.at));q.v+=(d/ms-q.v)*(1-exp(-ms/70));q.at=at;return .65+2.7*(1-exp(-q.v/2.2))}
+const spot=q=>{const r=cv.getBoundingClientRect();return[q.clientX-r.left,q.clientY-r.top]},finger=e=>e.pointerType==='touch'?1.4:1; // a fingertip is broader than an arrow
 const move=e=>{
   let p=hands.get(e.pointerId);if(!p)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){gone(e);return} // wool is combed only while pressed
-  const all=e.getCoalescedEvents?.()||[];for(const q of all.length?all:[e]){const b=spot(q);if(p){const d=hypot(b[0]-p[0],b[1]-p[1]);stroke(p[0],p[1],b[0],b[1],finger(e,d,q.timeStamp||e.timeStamp));heard(b[0],d)}p=b}
+  const all=e.getCoalescedEvents?.()||[];for(const q of all.length?all:[e]){const b=spot(q);if(p){stroke(p[0],p[1],b[0],b[1],finger(e));heard(b[0],hypot(b[0]-p[0],b[1]-p[1]))}p=b}
   hands.set(e.pointerId,p);hello=9};
-const gone=e=>{hands.delete(e.pointerId);pace.delete(e.pointerId);if(!hands.size)cv.classList.remove('held')};
+const gone=e=>{hands.delete(e.pointerId);if(!hands.size)cv.classList.remove('held')};
 cv.addEventListener('pointermove',move);
-cv.addEventListener('pointerdown',e=>{if(e.button)return;hello=9;const p=spot(e);hands.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch(_){}pace.set(e.pointerId,{v:0,at:e.timeStamp});stroke(p[0],p[1]-S*.3,p[0],p[1],finger(e));cv.classList.add('held')}); // the wool gives under a tap too
+cv.addEventListener('pointerdown',e=>{if(e.button)return;hello=9;const p=spot(e);hands.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch(_){}stroke(p[0],p[1]-S*.3,p[0],p[1],finger(e));cv.classList.add('held')}); // the wool gives under a tap too
 cv.addEventListener('pointercancel',gone);
 cv.addEventListener('pointerup',gone);cv.addEventListener('contextmenu',e=>e.preventDefault());
 for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}); // keep the page from scrolling, zooming or being pulled down mid-stroke
